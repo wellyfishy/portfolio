@@ -1,12 +1,28 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Saira_Condensed, Albert_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
-const inter = Inter({
+const display = Saira_Condensed({
   subsets: ["latin"],
+  weight: ["800"],
   display: "swap",
+  variable: "--nf-display",
+});
+
+const body = Albert_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--nf-body",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500"],
+  display: "swap",
+  variable: "--nf-mono",
 });
 
 export const metadata: Metadata = {
@@ -41,10 +57,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={inter.className}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body>
         <Navbar />
-        <main style={{ flex: 1 }}>{children}</main>
+        <main className="site-main">{children}</main>
         <Footer />
       </body>
     </html>

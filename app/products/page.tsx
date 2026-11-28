@@ -1,93 +1,76 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ExternalLink } from "lucide-react";
 import { products } from "../data/products";
+
+export const metadata: Metadata = {
+  title: "All projects | wellyfishy",
+  description: "Software and systems built and deployed for real-world usage.",
+};
 
 export default function ProductsPage() {
   return (
-    <div className="section-py" style={{ minHeight: "80vh" }}>
+    <>
+    <section className="page" aria-labelledby="projects-title">
       <div className="container">
-        {/* Header */}
-        <div className="showcase-header-card" style={{ display: "block", marginBottom: "36px" }}>
-          <h1 className="section-title" style={{ fontSize: "28px", fontWeight: 800, letterSpacing: "-0.03em", marginBottom: "8px" }}>
-            All Projects
-          </h1>
-          <p style={{ fontSize: "14.5px", color: "var(--text-secondary)", lineHeight: 1.65, margin: 0, maxWidth: "640px" }}>
-            Software and systems built and deployed for real-world usage.
-          </p>
-        </div>
-
-        {/* Product Cards Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "28px" }}>
-          {products.map((product) => (
-            <div
-              key={product.slug}
-              className="ios-card"
-              style={{ display: "flex", flexDirection: "column", height: "100%" }}
-            >
-              {/* Product Thumbnail */}
-              <div style={{ position: "relative", height: "230px", overflow: "hidden", borderBottom: "1px solid var(--border-subtle)", background: "#0a0a0d" }}>
-                <Image
-                  src={product.gallery[0].src}
-                  alt={product.name}
-                  fill
-                  style={{ objectFit: "cover" }}
-                />
-              </div>
-
-              {/* Product Body */}
-              <div style={{ padding: "26px", display: "flex", flexDirection: "column", flex: 1 }}>
-                <h2 style={{ fontSize: "21px", fontWeight: 700, letterSpacing: "-0.02em", marginBottom: "10px", color: "var(--text-primary)" }}>
-                  {product.name}
-                </h2>
-
-                <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: 1.65, marginBottom: "20px", flex: 1 }}>
-                  {product.summary}
-                </p>
-
-                {/* Tech Badges */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "22px" }}>
-                  {product.techStack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="ios-badge"
-                      style={{ fontSize: "11px", padding: "3px 10px" }}
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Actions */}
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: "14px", borderTop: "1px solid var(--border-subtle)" }}>
-                  <Link
-                    href={`/products/${product.slug}`}
-                    className="btn-ios btn-ios-solid"
-                    style={{ fontSize: "13px", padding: "8px 18px" }}
-                  >
-                    <span>Details</span>
-                    <ArrowRight size={13} />
-                  </Link>
-
-                  {product.liveUrl && (
-                    <a
-                      href={product.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-ios btn-ios-glass"
-                      style={{ fontSize: "12px", padding: "8px 14px" }}
-                      title="Visit live site"
-                    >
-                      <span>Live Site</span>
-                      <ExternalLink size={12} />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
+        <div className="page__head">
+          <h1 id="projects-title">All projects</h1>
+          <p className="lead">Software and systems built and deployed for real-world usage.</p>
         </div>
       </div>
-    </div>
+    </section>
+
+    <section className="page-body" aria-label="Project list">
+      <div className="container">
+        <ol className="catalog">
+          {products.map((product, i) => (
+            <li key={product.slug} className={i === 0 ? "catalog__row catalog__row--lead" : "catalog__row"}>
+              <Link href={`/products/${product.slug}`} className="catalog__thumb" tabIndex={-1} aria-hidden="true">
+                <Image
+                  src={product.gallery[0].src}
+                  alt=""
+                  width={1440}
+                  height={900}
+                  sizes="(max-width: 60rem) 100vw, 420px"
+                />
+              </Link>
+
+              <div className="catalog__body">
+                <h2 className="catalog__name">
+                  <Link href={`/products/${product.slug}`}>{product.name}</Link>
+                </h2>
+                <p>{product.tagline}</p>
+                <dl className="facts">
+                  <div>
+                    <dt>Type</dt>
+                    <dd>{product.category}</dd>
+                  </div>
+                  <div>
+                    <dt>Role</dt>
+                    <dd>{product.role}</dd>
+                  </div>
+                  <div>
+                    <dt>When</dt>
+                    <dd>{product.timeline}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="catalog__actions">
+                <Link href={`/products/${product.slug}`} className="btn btn--secondary">
+                  Details
+                </Link>
+                {product.liveUrl && (
+                  <a href={product.liveUrl} target="_blank" rel="noopener noreferrer" className="text-link">
+                    Live site
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+    </>
   );
 }

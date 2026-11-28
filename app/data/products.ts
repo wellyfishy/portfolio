@@ -29,55 +29,74 @@ export interface Product {
 export const products: Product[] = [
   {
     slug: "ambrilindo",
-    name: "Ambrilindo Tournament Engine",
-    tagline: "Digital scoring and karate tournament management",
+    name: "Ambrilindo Arena Desktop",
+    tagline: "Offline venue app for running karate tournaments: brackets, schedules, scoring and results",
     category: "Tournament Engine",
-    role: "Software Developer",
-    timeline: "2024 - Present",
-    badge: "Local / LAN",
+    role: "Co-Founder & Lead Developer",
+    timeline: "Since 2024",
+    badge: "Desktop / LAN",
     summary:
-      "On-site tournament management system. Powers live TV scoreboards, referee scoring consoles, pool seeding, and automatic bracket drawing over a local network.",
+      "The app the organising committee runs at the venue. One laptop holds the tournament database and serves the arena scoreboards, operator and jury tablets over the venue network, with no internet needed during the event.",
     overview: [
-      "Built for on-site karate tournaments to run matches and scoring offline without relying on venue internet connection.",
-      "Controls multiple tatami simultaneously, syncing referee scoring tablets to live arena display screens in real time.",
-      "Includes automated tournament brackets, category scheduling, and persistent sync to the public web server."
+      "Rebuilt in 2026 as a native desktop app (Tauri, SvelteKit and Rust) to replace the earlier Django venue server, so the venue laptop no longer needs Python installed and ships as a single Windows installer.",
+      "The main computer runs a built-in web server on the venue network. Scoreboards, operator consoles, jury and chief-referee tablets, coach challenge screens and marshalling displays open in any browser on the same Wi-Fi.",
+      "Covers the whole event: athlete and team registration, drawing brackets, a multi-day schedule across tatami, live scoring, WKF repechage, and printable result books and medal tallies.",
+      "Results queue up and sync to ambrilindo.com when a connection is available, so spectators can follow brackets and medal tallies online."
     ],
     features: [
       {
-        title: "Digital TV Scoreboard",
-        description: "Real-time match display for arena screens with timers, penalties, and points."
+        title: "Arena Scoreboard",
+        description: "Full-screen scoreboard for the TV at each tatami, for Kata and Kumite, with timer, points, penalties and a video-review challenge overlay."
       },
       {
-        title: "Tatami & Referee Control",
-        description: "Operator dashboard for managing match queues and referee jury accounts."
+        title: "Brackets & Repechage",
+        description: "Draws brackets that keep athletes from the same club apart, generates WKF repechage pools for bronze, and runs round-robin pools for small categories."
       },
       {
-        title: "Automated Bracket Generation",
-        description: "Generates fair tournament brackets with automatic pool distribution."
+        title: "Multi-Day Schedule",
+        description: "Lays categories out across days, sessions and tatami, estimates timing, and flags athletes scheduled in two places at once."
       },
       {
-        title: "Live Results Sync",
-        description: "Periodically pushes match results and brackets to the public cloud server."
+        title: "Tatami, Operator & Jury Screens",
+        description: "Each tatami gets its own scoreboard, operator console and jury tablets, joined over the venue network by link or QR code."
+      },
+      {
+        title: "Results, Medal Tally & Printing",
+        description: "Per-category winners, medal tallies by club and contingent, and printable PDF bracket and result books."
+      },
+      {
+        title: "Offline-First Web Sync",
+        description: "A first-in, first-out queue sends finished matches to ambrilindo.com, retries when the connection drops, and can be paused per event."
       }
     ],
     gallery: [
       {
-        src: "/images/products/ambrilindo-scoring.png",
-        caption: "Digital scoreboard displayed on arena screens",
-        tag: "TV Scoreboard"
+        src: "/images/products/ambrilindo-scoreboard.png",
+        caption: "Arena scoreboard shown on the TV at each tatami",
+        tag: "Scoreboard"
       },
       {
-        src: "/images/products/ambrilindo-tatami.png",
-        caption: "Tatami management panel and device credentials",
-        tag: "Tatami Control"
+        src: "/images/products/ambrilindo-bracket.png",
+        caption: "Kumite bracket with match results and the podium from PORPROV VIII Kaltim 2026",
+        tag: "Brackets"
       },
       {
-        src: "/images/products/ambrilindo-dashboard.png",
-        caption: "Bracket management and match status center",
-        tag: "Tournament Brackets"
+        src: "/images/products/ambrilindo-schedule.png",
+        caption: "Three-day schedule across sessions and tatami",
+        tag: "Schedule"
+      },
+      {
+        src: "/images/products/ambrilindo-medals.png",
+        caption: "Medal tally by club, with gold, silver and bronze counts",
+        tag: "Medal Tally"
+      },
+      {
+        src: "/images/products/ambrilindo-tatami-overview.png",
+        caption: "Tatami overview with links to each scoreboard, operator and jury screen",
+        tag: "Tatami"
       }
     ],
-    techStack: ["Python", "Django", "WebSockets", "SQLite", "JavaScript", "HTML / CSS"],
+    techStack: ["Rust", "Tauri", "SvelteKit", "TypeScript", "Tokio", "Axum", "SQLite (sqlx)", "WebSockets"],
     status: "Active in Production"
   },
   {
@@ -86,57 +105,52 @@ export const products: Product[] = [
     tagline: "High-performance multi-camera video review & instant replay for WKF karate officiating",
     category: "Video Review & Desktop Engine",
     role: "Systems & Software Developer",
-    timeline: "2026 - Present",
+    timeline: "Since 2026",
     badge: "Desktop / Rust",
     summary:
-      "High-performance, low-latency multi-camera video review and instant replay desktop application designed for World Karate Federation (WKF) Kumite and Kata tournament officiating. Built entirely in Rust using egui and native Windows Media Foundation.",
+      "Multi-camera video review and instant replay for WKF karate referees. It records every camera around the tatami, and when a coach challenges a call the referees can replay the moment from all angles, frame by frame. Built in Rust with egui and native Windows Media Foundation.",
     overview: [
-      "Engineered in Rust using egui / eframe to deliver real-time 60 FPS multi-camera monitoring, sub-frame master epoch synchronization, and instantaneous multi-angle replay on referee laptops with zero external dependencies.",
-      "Implements an in-memory circular RAM ring buffer with strict memory caps, enabling instant O(1) random-access scrubbing across the last 60–90 seconds of match action without SSD wear or disk bottlenecks.",
-      "Features dual-display officiating with an independent second-monitor referee window (F2), side-by-side compare mode (C), and vector drawing telestration for analyzing disputed scoring calls.",
-      "Compiled into a standalone AmbrilindoVR.exe binary utilizing native Windows Media Foundation OS APIs, hotplug detection, and watchdog supervision."
+      "Keeps the last 60 seconds of every camera in a memory buffer with a set RAM cap, so scrubbing back through a disputed exchange is instant and doesn't wait on the disk.",
+      "Pressing S saves the last few seconds from all angles as one session, and Record captures a whole match. Sessions can be renamed, locked against deletion and reopened later.",
+      "Recordings are kept as the cameras' own MJPEG frames so they save in about a second. Between matches the app re-encodes older sessions to H.264 in the background, about 15 times smaller, and stops the moment a new recording starts.",
+      "When several cameras share one USB hub, each camera steps its resolution down automatically so the link isn't overloaded. A disk meter warns before the laptop runs out of space."
     ],
     features: [
       {
-        title: "Multi-Camera Synchronized Monitoring",
-        description: "Flexible layout presets (1x1, 1x2, 2x2, 3x2, 2x4) monitoring up to 8 cameras concurrently with USB auto-assignment, hotplug detection, and watchdog supervision."
+        title: "Multi-Camera Live View",
+        description: "Layouts from 1x1 up to 2x4 for up to 8 USB cameras, with one-click camera assignment, rescanning and automatic reconnection."
       },
       {
         title: "Instant Multi-Angle Replay",
-        description: "Synchronized multi-camera playback tied to master capture epochs with sub-frame timecode, precision stepping (-10F, -1F, +1F, +10F), variable speed presets, and looping review."
+        description: "All angles play back in sync with frame stepping, 0.1x to 2x speed, in/out marks and looping."
       },
       {
-        title: "Tournament Session Recording",
-        description: "Bundles all active camera angles into cohesive review sessions with lock protection, inline session renaming, and compact MJPEG containerization."
+        title: "Match Sessions",
+        description: "Quick-save the last seconds or record a whole match. Sessions are bundled per match, renamable and lockable."
       },
       {
-        title: "Dual-Display & Vector Telestration",
-        description: "Independent second-monitor referee window (F2) with clean distraction-free video output, compare mode (C), and on-screen drawing overlays for line, arrow, and angle analysis."
+        title: "Referee Screen & Compare",
+        description: "A separate full-screen referee window for a second monitor (F2), side-by-side compare mode (C), and on-screen drawing to mark up a frame."
       },
       {
-        title: "Dynamic Bandwidth & Quality Ladder",
-        description: "Automated bandwidth budgeting and quality downshifting (720p30 to 480p30) to eliminate USB host controller saturation on venue laptops."
+        title: "Adaptive Camera Quality",
+        description: "Watches USB bandwidth and lowers each camera's mode step by step so several cameras can share one hub on a venue laptop."
       },
       {
-        title: "Standalone Portable Architecture",
-        description: "Compiles into a single standalone AmbrilindoVR.exe with zero external runtime DLLs using native Windows Media Foundation APIs."
+        title: "Background H.264 Compression",
+        description: "Saves instantly as MJPEG, then compresses older sessions to H.264 between matches to save disk space."
       }
     ],
     gallery: [
       {
-        src: "/images/products/ambrilindo-vr-console.png",
-        caption: "Ambrilindo VR multi-camera monitoring console with diagnostics HUD, timeline controls, and session review",
-        tag: "Console & HUD"
+        src: "/images/products/ambrilindo-vr-replay.png",
+        caption: "Four-camera console paused in replay, with the saved session list and the timeline controls",
+        tag: "Replay Console"
       },
       {
-        src: "/images/products/ambrilindo-vr-session.png",
-        caption: "Tournament session review card with multi-angle bundling and lock protection",
-        tag: "Session Manager"
-      },
-      {
-        src: "/images/products/ambrilindo-vr-stream.png",
-        caption: "High-precision sub-frame timecode and real-time camera stream monitoring",
-        tag: "Frame Monitor"
+        src: "/images/products/ambrilindo-vr-referee.png",
+        caption: "Full-screen referee window for the second monitor",
+        tag: "Referee Screen"
       }
     ],
     techStack: [
@@ -145,9 +159,9 @@ export const products: Product[] = [
       "Windows Media Foundation",
       "Win32 API",
       "Rayon",
-      "SIMD / zune-jpeg",
-      "Multithreading",
-      "MJPEG"
+      "zune-jpeg",
+      "MJPEG",
+      "H.264"
     ],
     status: "Active in Production"
   },
@@ -157,46 +171,61 @@ export const products: Product[] = [
     tagline: "Public portal for tournament registration & live brackets",
     category: "Web Platform",
     role: "Software Developer",
-    timeline: "2024 - Present",
+    timeline: "Since 2024",
     badge: "Cloud Platform",
     summary:
-      "Public web platform for online tournament registration, contingent team management, and live match bracket tracking.",
+      "ambrilindo.com, the public side of Ambrilindo. Contingents register their athletes online before an event, and during and after it anyone can follow live brackets, medal rankings and event photos.",
     overview: [
-      "Enables contingents across regions to register athletes online with age class validation and document verification.",
-      "Provides live tournament brackets and match progress accessible to spectators and team officials on mobile devices.",
-      "Automates team notifications via WhatsApp and email for registrations and schedule updates."
+      "Contingents sign up, register individual athletes and teams per event, and upload their documents. The committee reviews registrations from an admin dashboard.",
+      "During a tournament the venue app pushes results here, so live brackets and the active tatami update for spectators and coaches on their phones.",
+      "Results build up across events into athlete and contingent rankings with medal counts and points, plus a photo gallery per event.",
+      "Self-hosted on a VPS with Docker Compose (Django, Redis and Caddy), with SQLite in WAL mode, private media for athlete documents, and license-scoped sync from the desktop app."
     ],
     features: [
       {
-        title: "Athlete Registration",
-        description: "Self-service registration forms with category rules, age validation, and document upload."
+        title: "Online Registration",
+        description: "Contingents register athletes and teams per event with category and age rules and document upload."
       },
       {
-        title: "Real-Time Live Brackets",
-        description: "Public bracket tracking with live match status and winner updates."
+        title: "Live Brackets",
+        description: "Brackets and the active tatami update while the event runs, fed by the venue app."
       },
       {
-        title: "Automated Notifications",
-        description: "Automated confirmation and alerts via WhatsApp and email."
+        title: "Athlete & Contingent Rankings",
+        description: "Medal counts and points across all events, with a profile page for every athlete and contingent."
       },
       {
-        title: "Results & Medal Tally",
-        description: "Public tournament archives, contingent standings, and medal recaps."
+        title: "Event Gallery",
+        description: "Photos grouped by event, with bulk upload that can resume and skips duplicates."
+      },
+      {
+        title: "WhatsApp & Email Notifications",
+        description: "Registration and account messages sent through the Fonnte WhatsApp API and email."
       }
     ],
     gallery: [
       {
-        src: "/images/products/ambrilindo-web-landing.png",
-        caption: "Ambrilindo.com public portal homepage",
-        tag: "Landing Page"
+        src: "/images/products/ambrilindo-web-home.png",
+        caption: "ambrilindo.com homepage",
+        tag: "Homepage"
       },
       {
-        src: "/images/products/ambrilindo-web-events.png",
-        caption: "Tournament schedule and online registration listing",
-        tag: "Events Schedule"
+        src: "/images/products/ambrilindo-web-calendar.png",
+        caption: "Event calendar with registration status",
+        tag: "Events"
+      },
+      {
+        src: "/images/products/ambrilindo-web-ranking.png",
+        caption: "Contingent ranking by medals and points",
+        tag: "Rankings"
+      },
+      {
+        src: "/images/products/ambrilindo-web-gallery.png",
+        caption: "Photo gallery grouped by event",
+        tag: "Gallery"
       }
     ],
-    techStack: ["Python", "Django", "Fly.io", "SQLite WAL", "WhatsApp API", "Email Service"],
+    techStack: ["Python", "Django", "Django Channels", "Redis", "SQLite (WAL)", "Docker Compose", "Caddy", "Fonnte WhatsApp API"],
     liveUrl: "https://www.ambrilindo.com",
     status: "Live (ambrilindo.com)"
   },
@@ -274,6 +303,118 @@ export const products: Product[] = [
       "JavaScript"
     ],
     status: "Completed"
+  },
+  {
+    slug: "magerpol",
+    name: "MagerPOL",
+    tagline: "Internship marketplace connecting POLNES students with local businesses",
+    category: "Campus and business platform",
+    role: "Fullstack Developer",
+    timeline: "2025",
+    badge: "Hackathon",
+    summary:
+      "Our hackathon project for Infinite DevFest Vol. 4. MagerPOL (Magang Bareng Polnes) helps Politeknik Negeri Samarinda students who struggle to find internships. Local businesses (UMKM) register, get vetted by the campus, and post openings that students can apply to with their CV.",
+    overview: [
+      "Built as a team during the Infinite DevFest Vol. 4 hackathon.",
+      "Three separate portals in one Django app: students browse and apply for openings, businesses publish openings and review applicants, and the campus approves which businesses are allowed on the platform.",
+      "Businesses go through a vetting step: they submit their details, logo and a proposal document, and the campus accepts or rejects them before their openings reach students.",
+      "Openings carry application and internship date ranges, and their status (upcoming, open, closed) is worked out from today's date instead of being set by hand.",
+      "Applicant CVs can be screened in bulk: the PDF text is extracted with PyMuPDF, summarised by a BART model on the Hugging Face Inference API, and given a keyword-based score to help businesses shortlist."
+    ],
+    features: [
+      {
+        title: "Student Portal",
+        description: "Feed of internship openings tagged by study program, one-click applications, profile editing and CV upload, with application status shown on the profile card."
+      },
+      {
+        title: "Business (UMKM) Dashboard",
+        description: "Register, submit a proposal for campus approval, post openings with application and internship dates, and accept or reject each applicant."
+      },
+      {
+        title: "Campus Admin Panel",
+        description: "Approve or reject businesses after reading their proposals, and track pending, accepted and rejected counts."
+      },
+      {
+        title: "Bulk Student Import",
+        description: "Add students one by one or import a whole cohort from an Excel sheet, creating their login accounts automatically."
+      },
+      {
+        title: "AI CV Screening",
+        description: "Processes every applicant's CV for an opening in one click: PDF text extraction, BART summarisation, and a 0-10 relevance score."
+      }
+    ],
+    gallery: [
+      {
+        src: "/images/products/magerpol-mahasiswa.png",
+        caption: "Student dashboard with profile card and the feed of internship openings",
+        tag: "Student Portal"
+      },
+      {
+        src: "/images/products/magerpol-cv-ai.png",
+        caption: "Applicant review for an opening, with one-click AI CV processing",
+        tag: "AI CV Screening"
+      },
+      {
+        src: "/images/products/magerpol-umkm.png",
+        caption: "Business dashboard listing its openings and their status",
+        tag: "UMKM Dashboard"
+      },
+      {
+        src: "/images/products/magerpol-kampus.png",
+        caption: "Campus panel for approving businesses and reading their proposals",
+        tag: "Campus Admin"
+      }
+    ],
+    techStack: [
+      "Python",
+      "Django",
+      "SQLite",
+      "PyMuPDF",
+      "Hugging Face (BART)",
+      "openpyxl",
+      "Bootstrap",
+      "JavaScript"
+    ],
+    status: "Hackathon Project"
+  },
+  {
+    slug: "campusconnect",
+    name: "CampusConnect",
+    tagline: "Student portfolios and internship matching that any campus can join",
+    category: "Campus platform",
+    role: "Fullstack Developer",
+    timeline: "2024",
+    badge: "Hackathon, 3rd place",
+    summary:
+      "Won 3rd place at the KMIPN VI national hackathon (Kompetisi Mahasiswa Informatika Politeknik Nasional). CampusConnect links students, campuses and industry for internships, like MagerPOL, but it isn't tied to one school: any campus can create an account and bring its own students.",
+    overview: [
+      "Built for the KMIPN VI national hackathon in 2024, where it placed 3rd.",
+      "Each campus signs up for its own account and manages its own students, instead of the platform being built around a single school.",
+      "Students keep a project portfolio that companies can browse, and the platform matches them with industry internship openings."
+    ],
+    features: [
+      {
+        title: "Open to Any Campus",
+        description: "Campuses register their own accounts and manage their own students on one shared platform."
+      },
+      {
+        title: "Student Project Portfolios",
+        description: "Students showcase their projects so companies can see their work, not just a CV."
+      },
+      {
+        title: "Internship Matching",
+        description: "Connects students with industry internship openings across campuses."
+      }
+    ],
+    gallery: [
+      {
+        src: "/images/products/campusconnect-cover.png",
+        caption: "CampusConnect, 3rd place at the KMIPN VI national hackathon (screenshots to be added)",
+        tag: "KMIPN VI"
+      }
+    ],
+    techStack: ["Web Platform"],
+    status: "Hackathon project, 3rd place"
   },
   {
     slug: "piggypoggo",

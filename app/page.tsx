@@ -1,194 +1,189 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowDown, ArrowRight, ExternalLink, Mail } from "lucide-react";
 import { products } from "./data/products";
+import HeroIndex, { type IndexItem } from "./components/HeroIndex";
+import SystemMap from "./components/SystemMap";
 
-function InstagramIcon({ size = 15 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
+const indexItems: IndexItem[] = products.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  category: p.category,
+  year: p.timeline.match(/\d{4}/)?.[0] ?? p.timeline,
+  src: p.gallery[0].src,
+  caption: p.gallery[0].caption,
+}));
+
+const builds = [
+  {
+    title: "Venue software",
+    line: "Desktop apps that run a whole event offline, in Rust, Tauri and SvelteKit.",
+    links: [{ href: "/products/ambrilindo", label: "Arena Desktop" }],
+  },
+  {
+    title: "Video review",
+    line: "Multi-camera replay for referees, built in Rust with egui.",
+    links: [{ href: "/products/ambrilindo-vr", label: "Ambrilindo VR" }],
+  },
+  {
+    title: "Web platforms",
+    line: "Django sites with live brackets, registration, dashboards and point of sale.",
+    links: [
+      { href: "/products/ambrilindo-web", label: "Ambrilindo Web Portal" },
+      { href: "/products/magerpol", label: "MagerPOL" },
+      { href: "/products/campusconnect", label: "CampusConnect" },
+      { href: "/products/piggypoggo", label: "PiggyPoggo" },
+    ],
+  },
+  {
+    title: "Document AI",
+    line: "OCR and document sorting on AWS Textract and scikit-learn.",
+    links: [{ href: "/products/ajs", label: "Atika Shipping Agency" }],
+  },
+];
+
+const events = [
+  { name: "PORPROV VIII Kaltim 2026", place: "Kabupaten Paser", dates: "19 to 21 Nov 2026" },
+  { name: "Kejuaraan Karate Bushido I, festival", place: "Tenggarong", dates: "7 Nov 2026" },
+  { name: "Kejuaraan Karate Bushido I", place: "Samarinda", dates: "2 to 4 Oct 2026" },
+];
 
 export default function Home() {
   return (
-    <div>
-      {/* 1. Hero Section */}
-      <section style={{ padding: "36px 0 24px 0" }}>
+    <>
+      <section className="hero" aria-labelledby="hero-title">
         <div className="container">
-          <div className="hero-glass-card">
-            
-            {/* Pill Badge */}
-            <div style={{ marginBottom: "16px" }}>
-              <span className="ios-badge ios-badge-silver">
-                <span>Fullstack Developer</span>
-              </span>
+          <div className="hero__head">
+            <h1 id="hero-title">Software that runs sports events</h1>
+            <div className="hero__aside">
+              <p className="lead">Fullstack developer and co-founder of Ambrilindo, in Samarinda.</p>
+              <div className="actions">
+                <a href="mailto:wellysetiarahman2806@gmail.com" className="btn btn--primary">
+                  Email me
+                </a>
+                <Link href="/products" className="btn btn--secondary">
+                  All projects
+                </Link>
+              </div>
             </div>
+          </div>
+          <HeroIndex items={indexItems} />
+        </div>
+      </section>
 
-            {/* Headline */}
-            <h1
-              style={{
-                fontSize: "clamp(34px, 5.2vw, 54px)",
-                fontWeight: 800,
-                letterSpacing: "-0.04em",
-                lineHeight: 1.12,
-                marginBottom: "16px",
-                color: "var(--text-primary)",
-              }}
-            >
-              Hi, I&apos;m <span className="hero-name-gradient">wellyfishy</span>.
-            </h1>
+      <SystemMap />
 
-            {/* Concise Bio */}
-            <p
-              style={{
-                fontSize: "clamp(15.5px, 2vw, 17.5px)",
-                color: "var(--text-secondary)",
-                lineHeight: 1.65,
-                maxWidth: "600px",
-                margin: "0 auto",
-                fontWeight: 450,
-              }}
-            >
-              Fullstack developer focused on building reliable web applications, local-first tournament engines, and clean backend systems.
+      <section className="case" aria-labelledby="case-title">
+        <div className="container">
+          <div className="head-split">
+            <h2 id="case-title">A tournament from draw to results</h2>
+            <p className="lead">
+              Arena Desktop at PORPROV VIII Kaltim 2026: 17 categories, two tatami, three days.{" "}
+              <Link href="/products/ambrilindo" className="text-link">
+                Open the project
+              </Link>
             </p>
+          </div>
 
-            {/* CTA Buttons */}
-            <div style={{ marginTop: "28px", display: "flex", justifyContent: "center", gap: "10px", flexWrap: "wrap" }}>
-              <a
-                href="#projects"
-                className="btn-ios btn-ios-solid"
-              >
-                <span>View Projects</span>
-                <ArrowDown size={14} style={{ opacity: 0.8 }} />
-              </a>
-
-              <a
-                href="mailto:wellysetiarahman2806@gmail.com"
-                className="btn-ios btn-ios-glass"
-              >
-                <Mail size={14} />
-                <span>Contact</span>
-              </a>
+          <figure className="case__lead">
+            <div className="shot">
+              <Image
+                src="/images/products/ambrilindo-bracket.png"
+                alt="Kumite bracket with match results and the winners in Arena Desktop"
+                width={1440}
+                height={900}
+                sizes="(max-width: 60rem) 100vw, 1312px"
+              />
             </div>
+            <figcaption>The Kumite -50 kg Putri bracket, scored and closed.</figcaption>
+          </figure>
 
+          <div className="case__pair">
+            <figure>
+              <div className="shot">
+                <Image
+                  src="/images/products/ambrilindo-schedule.png"
+                  alt="Three-day schedule across sessions and tatami in Arena Desktop"
+                  width={1440}
+                  height={900}
+                  sizes="(max-width: 60rem) 100vw, 760px"
+                />
+              </div>
+              <figcaption>The three-day schedule, every category placed on a tatami.</figcaption>
+            </figure>
+            <figure>
+              <div className="shot">
+                <Image
+                  src="/images/products/ambrilindo-medals.png"
+                  alt="Medal tally by club in Arena Desktop"
+                  width={1440}
+                  height={900}
+                  sizes="(max-width: 60rem) 100vw, 520px"
+                />
+              </div>
+              <figcaption>The medal tally by club.</figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
-      {/* 2. Projects Showcase */}
-      <section id="projects" style={{ padding: "24px 0 64px 0" }}>
-        <div className="container">
-          
-          <div className="showcase-header-card">
-            <h2 className="section-title" style={{ fontSize: "24px", marginBottom: "6px" }}>
-              Featured Projects
-            </h2>
-            <p style={{ fontSize: "14.5px", color: "var(--text-secondary)", lineHeight: 1.6, margin: 0, maxWidth: "640px" }}>
-              Selected systems and web applications built for real-world production environments.
-            </p>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "32px" }}>
-            {products.map((product) => (
-              <div key={product.slug} className="ios-card" style={{ padding: "32px" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "32px", alignItems: "center" }}>
-                  <div>
-                    <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
-                      <span className="ios-badge ios-badge-silver">{product.badge}</span>
-                    </div>
-
-                    <h3 style={{ fontSize: "22px", color: "var(--text-primary)", marginBottom: "8px" }}>
-                      {product.name}
-                    </h3>
-
-                    <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: "18px" }}>
-                      {product.summary}
-                    </p>
-
-                    <div style={{ display: "flex", flexDirection: "column", gap: "7px", marginBottom: "20px" }}>
-                      {product.features.slice(0, 3).map((feat) => (
-                        <div key={feat.title} style={{ fontSize: "13.5px", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "#64748b", flexShrink: 0 }} />
-                          <span>{feat.title}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Tech */}
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "22px" }}>
-                      {product.techStack.map((tech) => (
-                        <span key={tech} className="ios-badge" style={{ fontSize: "11px", padding: "3px 10px" }}>
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-                      <Link href={`/products/${product.slug}`} className="btn-ios btn-ios-solid">
-                        <span>Details</span>
-                        <ArrowRight size={14} />
-                      </Link>
-                      {product.liveUrl && (
-                        <a href={product.liveUrl} target="_blank" rel="noopener noreferrer" className="btn-ios btn-ios-glass">
-                          <span>Live Site</span>
-                          <ExternalLink size={13} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Screenshot */}
-                  <div style={{ position: "relative", borderRadius: "16px", overflow: "hidden", border: "1px solid var(--border-subtle)", background: "#0a0a0d", boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)" }}>
-                    <Image
-                      src={product.gallery[0].src}
-                      alt={product.name}
-                      width={700}
-                      height={440}
-                      style={{ width: "100%", height: "auto", display: "block" }}
-                    />
-                  </div>
-                </div>
+      <section className="builds" aria-labelledby="builds-title">
+        <div className="container builds__grid">
+          <h2 id="builds-title">What I build</h2>
+          <dl className="rows">
+            {builds.map((b) => (
+              <div key={b.title} className="rows__row">
+                <dt>{b.title}</dt>
+                <dd>
+                  <p>{b.line}</p>
+                  <ul className="rows__links">
+                    {b.links.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} className="text-link">
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* 3. Contact Section */}
-      <section style={{ padding: "36px 0 64px 0" }}>
-        <div className="container">
-          <div className="ios-card" style={{ padding: "36px 24px", textAlign: "center", maxWidth: "620px", margin: "0 auto" }}>
-            <h3 style={{ fontSize: "22px", color: "var(--text-primary)", marginBottom: "8px" }}>
-              Get in Touch
-            </h3>
-            <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginBottom: "22px", maxWidth: "440px", margin: "0 auto 22px auto" }}>
-              Open for freelance work, projects, and collaboration.
+      <section className="band" aria-labelledby="where-title">
+        <div className="container where">
+          <div className="where__text">
+            <h2 id="where-title">Built in Samarinda, East Kalimantan</h2>
+            <p className="lead">
+              On the provincial tournament committee of FORKI Kalimantan Timur since 2025.
             </p>
-            <div style={{ display: "flex", justifyContent: "center", gap: "10px", flexWrap: "wrap" }}>
-              <a href="mailto:wellysetiarahman2806@gmail.com" className="btn-ios btn-ios-solid">
-                <Mail size={15} />
-                <span>Email</span>
-              </a>
-              <a href="https://github.com/wellyfishy" target="_blank" rel="noopener noreferrer" className="btn-ios btn-ios-glass">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-                  <path d="M9 18c-4.51 2-5-2-7-2" />
-                </svg>
-                <span>GitHub</span>
-              </a>
-              <a href="https://instagram.com/wellyfishy" target="_blank" rel="noopener noreferrer" className="btn-ios btn-ios-glass">
-                <InstagramIcon size={15} />
-                <span>Instagram</span>
-              </a>
-            </div>
+            <Link href="/profile" className="btn btn--secondary">
+              Read the profile
+            </Link>
           </div>
+
+          <table className="sheet">
+            <caption>Recent events run on Ambrilindo</caption>
+            <thead>
+              <tr>
+                <th scope="col">Event</th>
+                <th scope="col">Place</th>
+                <th scope="col">Dates</th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.map((e) => (
+                <tr key={e.name}>
+                  <th scope="row">{e.name}</th>
+                  <td>{e.place}</td>
+                  <td className="num">{e.dates}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
-
-    </div>
+    </>
   );
 }

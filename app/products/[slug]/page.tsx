@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Metadata } from "next";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { products } from "../../data/products";
 import ProductGalleryViewer from "./ProductGalleryViewer";
 
@@ -42,140 +41,102 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const nextProduct = products[(currentIndex + 1) % products.length];
 
   return (
-    <div className="section-py">
-      <div className="container">
-        {/* Back Link */}
-        <div style={{ marginBottom: "28px" }}>
-          <Link
-            href="/products"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              fontSize: "13px",
-              fontWeight: 500,
-              color: "var(--text-secondary)",
-            }}
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Projects</span>
+    <>
+      <section className="page project" aria-labelledby="project-title">
+        <div className="container">
+          <Link href="/products" className="text-link back-link">
+            Back to projects
           </Link>
-        </div>
 
-        {/* Hero Header */}
-        <div style={{ maxWidth: "780px", marginBottom: "32px" }}>
-          <h1 style={{ fontSize: "clamp(30px, 4.5vw, 44px)", fontWeight: 800, marginBottom: "12px", color: "var(--text-primary)", letterSpacing: "-0.03em", lineHeight: 1.15 }}>
-            {product.name}
-          </h1>
-
-          <p style={{ fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.65, marginBottom: "20px" }}>
-            {product.tagline}
-          </p>
-
-          {product.liveUrl && (
-            <div style={{ marginBottom: "12px" }}>
-              <a
-                href={product.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ios btn-ios-solid"
-                style={{ fontSize: "13px", padding: "8px 18px" }}
-              >
-                <span>Visit Site ({product.liveUrl.replace("https://", "")})</span>
-                <ExternalLink size={13} />
-              </a>
+          <div className="page__head">
+            <h1 id="project-title">{product.name}</h1>
+            <div className="project__aside">
+              <p className="lead">{product.tagline}</p>
+              {product.liveUrl && (
+                <a href={product.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn--primary">
+                  Visit {product.liveUrl.replace("https://", "")}
+                </a>
+              )}
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* Screenshot Gallery Viewer */}
-        <div style={{ marginBottom: "44px" }}>
+          <dl className="facts facts--strip">
+            <div>
+              <dt>Role</dt>
+              <dd>{product.role}</dd>
+            </div>
+            <div>
+              <dt>When</dt>
+              <dd>{product.timeline}</dd>
+            </div>
+            <div>
+              <dt>Platform</dt>
+              <dd>{product.badge}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{product.status}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section className="page-body" aria-label="Screenshots">
+        <div className="container">
           <ProductGalleryViewer items={product.gallery} />
         </div>
+      </section>
 
-        {/* Overview & Description */}
-        <div className="ios-card" style={{ padding: "32px", marginBottom: "32px" }}>
-          <h2 style={{ fontSize: "20px", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-primary)", marginBottom: "14px" }}>
-            About
-          </h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "15px", color: "var(--text-secondary)", lineHeight: 1.7 }}>
+      <section className="project-about" aria-labelledby="about-title">
+        <div className="container about">
+          <h2 id="about-title">How it works</h2>
+          <div className="about__text">
+            <p className="lead">{product.summary}</p>
             {product.overview.map((para, i) => (
               <p key={i}>{para}</p>
             ))}
           </div>
         </div>
+      </section>
 
-        {/* Features */}
-        <div style={{ marginBottom: "36px" }}>
-          <h2 style={{ fontSize: "20px", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-primary)", marginBottom: "18px" }}>
-            Key Features
-          </h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "18px" }}>
+      <section className="project-features" aria-labelledby="features-title">
+        <div className="container">
+          <h2 id="features-title">What it does</h2>
+          <dl className="rows rows--wide">
             {product.features.map((feat) => (
-              <div key={feat.title} className="ios-card" style={{ padding: "22px" }}>
-                <h3 style={{ fontSize: "15.5px", fontWeight: 650, color: "var(--text-primary)", marginBottom: "6px" }}>
-                  {feat.title}
-                </h3>
-                <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: 1.65 }}>
-                  {feat.description}
-                </p>
+              <div key={feat.title} className="rows__row">
+                <dt>{feat.title}</dt>
+                <dd>
+                  <p>{feat.description}</p>
+                </dd>
               </div>
             ))}
+          </dl>
+
+          <div className="stack">
+            <h3>Built with</h3>
+            <ul className="stack__list">
+              {product.techStack.map((tech) => (
+                <li key={tech}>{tech}</li>
+              ))}
+            </ul>
           </div>
         </div>
+      </section>
 
-        {/* Tech Stack */}
-        <div className="ios-card" style={{ padding: "26px", marginBottom: "40px" }}>
-          <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--text-primary)", marginBottom: "14px" }}>
-            Tech Stack
-          </h3>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-            {product.techStack.map((tech) => (
-              <span
-                key={tech}
-                className="ios-badge"
-                style={{ fontSize: "11.5px", padding: "4px 12px" }}
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Next Product Navigation */}
-        {nextProduct && (
-          <div
-            className="ios-card"
-            style={{
-              padding: "26px 30px",
-              marginTop: "40px",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "16px",
-            }}
-          >
+      {nextProduct && (
+        <section className="band next" aria-labelledby="next-title">
+          <div className="container next__inner">
             <div>
-              <div style={{ fontSize: "11.5px", color: "var(--text-muted)", fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase" }}>
-                Next Project
-              </div>
-              <div style={{ fontSize: "20px", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-primary)", marginTop: "3px" }}>
-                {nextProduct.name}
-              </div>
+              <h2 id="next-title">{nextProduct.name}</h2>
+              <p className="lead">{nextProduct.tagline}</p>
             </div>
-
-            <Link
-              href={`/products/${nextProduct.slug}`}
-              className="btn-ios btn-ios-solid"
-              style={{ fontSize: "13px", padding: "8px 20px" }}
-            >
-              <span>View {nextProduct.name}</span>
-              <ArrowRight size={14} />
+            <Link href={`/products/${nextProduct.slug}`} className="btn btn--secondary">
+              Next project
             </Link>
           </div>
-        )}
-      </div>
-    </div>
+        </section>
+      )}
+    </>
   );
 }
