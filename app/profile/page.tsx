@@ -18,10 +18,11 @@ const experience = [
       </>
     ),
     points: [
-      "Built the tournament engine handling on-site operations for 20+ championships (400 to 2,000 athletes each).",
-      "Developed live TV scoreboards, referee scoring consoles, and automated bracket generators over an offline LAN stack, then rebuilt the venue app as a native desktop app in Tauri, SvelteKit and Rust.",
-      "Engineered Ambrilindo VR in Rust: a 60 FPS multi-camera video review and instant replay VAR system for WKF referee tournament officiating.",
-      "Managed match-day Linux server deployments with zero downtime during live tournament finals.",
+      "Built the karate tournament management system behind 20+ championships with 400 to 2,000 athletes each, including PORPROV VIII Kaltim 2026, the East Kalimantan provincial games.",
+      "Developed the ambrilindo.com portal with Django, Redis, and Docker: contingent and athlete registration with document upload, live brackets, medal rankings, and WhatsApp and email notifications.",
+      "Rebuilt the venue app in 2026 as an offline desktop application (Rust, Tauri, SvelteKit): one laptop serves the scoreboards, operator consoles, and judges' tablets over the local network, then syncs results to ambrilindo.com.",
+      "Developed Ambrilindo VR, a Rust-based multi-camera instant replay system for referee video review, with synchronized playback across up to 8 cameras.",
+      "Handled Linux server deployment and monitoring on match days with zero downtime.",
     ],
     stack: ["Rust", "Tauri", "SvelteKit", "Python", "Django", "WebSockets", "SQLite", "Docker", "Linux"],
   },
@@ -30,25 +31,23 @@ const experience = [
     role: "Full-Stack Developer",
     org: <>Freelance</>,
     points: [
-      "Built custom web applications using Python (Django, FastAPI) and PHP (Laravel).",
-      "Designed REST APIs, optimized SQL queries, and implemented Redis caching for low-latency responses.",
-      "Handled end-to-end delivery: requirements, Figma UI design, and production Linux deployment with Docker and Nginx.",
+      "Built web applications to client requirements with Python (Django, FastAPI) and PHP (Laravel), from requirements analysis and interface design in Figma to deployment with Docker and Nginx.",
+      "Designed REST APIs, optimized PostgreSQL and MySQL queries, and added Redis caching to shorten response times.",
     ],
     stack: ["FastAPI", "Laravel", "PostgreSQL", "Redis", "Docker"],
   },
   {
     years: "Since 2025",
-    role: "Tournament Committee (Komisi Pertandingan)",
+    role: "Tournament Committee Member (Komisi Pertandingan)",
     org: <>Pengprov FORKI Kalimantan Timur</>,
     points: [
-      "Appointed to the provincial tournament committee (Pengprov FORKI Kaltim) in recognition of extensive technical and operational contributions to modernizing regional karate championships.",
-      "Spearheaded digital scoring adoption and real-time match management across regional and provincial tournaments, transitioning venues away from manual paper tallying.",
-      "Supervised scoring table operations, credential verification, and match scheduling for major official championships across East Kalimantan.",
+      "Manage the scoring table and athlete data verification at official regional karate championships.",
+      "Replaced manual score sheets with a digital system, speeding up result tabulation and reducing recording errors.",
     ],
     stack: ["Sports Technology", "Tournament Operations", "Match Coordination", "FORKI Kaltim"],
   },
   {
-    years: "2024",
+    years: "2022",
     role: "Junior Developer (Intern)",
     org: (
       <a href="https://umkt.ac.id" target="_blank" rel="noopener noreferrer" className="text-link">
@@ -56,19 +55,23 @@ const experience = [
       </a>
     ),
     points: [
-      "Developed and maintained university web platforms and academic services using Python and Django.",
-      "Built backend models, views, and REST API endpoints integrated with responsive web interfaces.",
-      "Collaborated with the university IT team on database query optimizations, bug fixes, and feature enhancements.",
+      "Helped develop, maintain, and test internal campus applications with the developers and administrative staff.",
     ],
-    stack: ["Python", "Django", "JavaScript", "REST APIs", "Git"],
   },
 ];
 
 const stack = [
-  { label: "Languages", items: ["Rust", "Python", "JavaScript (ES6+)", "PHP", "SQL", "HTML5 / CSS3"] },
-  { label: "Frameworks", items: ["Django", "FastAPI", "Next.js", "React", "SvelteKit", "Tauri", "egui / eframe", "Laravel", "Tailwind CSS"] },
-  { label: "Infrastructure", items: ["PostgreSQL", "MySQL", "Redis", "Docker", "Linux (Ubuntu)", "Nginx", "Git / GitHub"] },
-  { label: "Tools and design", items: ["Figma", "Canva", "REST APIs"] },
+  { label: "Languages", items: ["Python", "JavaScript", "TypeScript", "PHP", "SQL", "Rust", "HTML", "CSS"] },
+  {
+    label: "Frameworks",
+    items: ["Django", "FastAPI", "Flask", "Laravel", "React", "Next.js", "Vue.js", "SvelteKit", "Tauri", "egui / eframe", "jQuery", "Tailwind CSS"],
+  },
+  {
+    label: "Databases and servers",
+    items: ["PostgreSQL", "MySQL", "SQLite", "Redis", "Celery", "Linux (Ubuntu)", "Docker", "Nginx", "Git / GitHub"],
+  },
+  { label: "Integrations and cloud", items: ["REST APIs", "WebSockets", "AWS S3", "AWS Textract", "WhatsApp API (Fonnte)"] },
+  { label: "Office and design", items: ["Microsoft Office", "Google Workspace", "Figma", "Canva"] },
 ];
 
 export default function ProfilePage() {
@@ -94,7 +97,7 @@ export default function ProfilePage() {
             </p>
             <p>
               Co-Founder at <Link href="/products/ambrilindo" className="text-link">Ambrilindo</Link> and Tournament
-              Committee (Komisi Pertandingan) at Pengprov FORKI Kalimantan Timur. 6 years of experience building web
+              Committee Member (Komisi Pertandingan) at Pengprov FORKI Kalimantan Timur. 6 years of experience building web
               platforms, offline-first tournament scoring engines, real-time video review systems, and backend services
               with Rust, Python, TypeScript, and Linux.
             </p>
@@ -114,6 +117,16 @@ export default function ProfilePage() {
                 LinkedIn
               </a>
             </div>
+            <p>
+              One-page CV:{" "}
+              <a href="/cv/CV_Welly_Setia_Rahman_EN.pdf" type="application/pdf" className="text-link">
+                English&nbsp;(PDF)
+              </a>{" "}
+              or{" "}
+              <a href="/cv/CV_Welly_Setia_Rahman_ID.pdf" type="application/pdf" hrefLang="id" className="text-link">
+                <span lang="id">Bahasa&nbsp;Indonesia</span>&nbsp;(PDF)
+              </a>
+            </p>
           </div>
         </div>
       </section>
@@ -133,7 +146,7 @@ export default function ProfilePage() {
                       <li key={pt}>{pt}</li>
                     ))}
                   </ul>
-                  <p className="career__stack">{job.stack.join(", ")}</p>
+                  {job.stack && <p className="career__stack">{job.stack.join(", ")}</p>}
                 </div>
               </li>
             ))}
@@ -167,13 +180,13 @@ export default function ProfilePage() {
               <tr>
                 <th scope="row">3rd Place Winner, National Hackathon (KMIPN VI, 2024)</th>
                 <td>
-                  Built <em>CampusConnect</em>, a web platform for polytechnic student project portfolios and automated
-                  industry internship matchmaking.{" "}
+                  Digital Service Innovation category. Built <em>CampusConnect</em>, a student portfolio and internship
+                  platform that any campus can join.{" "}
                   <Link href="/products/campusconnect" className="text-link">View project</Link>
                 </td>
               </tr>
               <tr>
-                <th scope="row">Mahasiswa Berprestasi (PILMAPRES) Honoree</th>
+                <th scope="row">Outstanding Student (Mahasiswa Berprestasi, PILMAPRES), 2025/2026</th>
                 <td>
                   Selected as polytechnic-level Outstanding Student based on academic performance (GPA 3.87) and national
                   technology achievements.
