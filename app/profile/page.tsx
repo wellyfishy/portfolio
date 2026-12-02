@@ -236,7 +236,7 @@ export default function ProfilePage() {
                 <h2 id="experience-title" className="reveal">
                   Work <em>experience</em>
                 </h2>
-                <p className="lead">Newest first. Three of these roles are still going.</p>
+                <p className="lead">The three roles I still hold, then my 2022 internship.</p>
               </header>
 
               <ol className="jobs">
