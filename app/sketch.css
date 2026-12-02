@@ -1,0 +1,383 @@
+/* ---------- Sketches: rough.js line work from app/lib, drawn by CSS ----------
+ * Every stroke has pathLength=1, so a dash offset of 1 hides it and 0 draws it.
+ * --i is a path's step in the drawing order, --n the number of steps, both set inline.
+ * Without scroll-driven animation support, or with reduced motion, sketches show finished. */
+
+.sk {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sk__line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sk__line--ink { stroke: var(--ink); }
+.sk__line--soft { stroke: color-mix(in oklab, var(--ink) 52%, var(--paper)); }
+.sk__line--clay { stroke: var(--clay); }
+.sk__line--sage { stroke: var(--sage); }
+.sk__line--paper { stroke: var(--paper); }
+
+.sk__wash { stroke: none; }
+.sk__wash--clay { fill: var(--clay-wash); }
+.sk__wash--sage { fill: var(--sage-wash); }
+.sk__wash--ink,
+.sk__wash--soft { fill: var(--rule); }
+.sk__wash--paper { fill: var(--paper-card); }
+
+.sk__note {
+  font-family: var(--font-hand);
+  font-weight: 600;
+}
+
+.sk__note--clay { fill: var(--clay-deep); }
+.sk__note--ink { fill: var(--ink); }
+.sk__note--soft { fill: var(--ink-soft); }
+.sk__note--sage { fill: var(--sage); }
+
+@keyframes sk-draw {
+  from { stroke-dashoffset: 1.01; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes sk-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sk-note {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* drawn once, when the page loads */
+@media (prefers-reduced-motion: no-preference) {
+  .sk--load .sk__line {
+    stroke-dasharray: 1 1.02;
+    stroke-dashoffset: 1.01;
+    animation: sk-draw 0.9s var(--ease-ink) both;
+    animation-delay: calc(var(--base, 0.2s) + var(--i, 0) * var(--pace, 0.11s));
+  }
+
+  .sk--load .sk__wash {
+    animation: sk-fade 1s var(--ease-out) both;
+    animation-delay: calc(var(--base, 0.2s) + var(--i, 0) * var(--pace, 0.11s));
+  }
+
+  .sk--load .sk__note {
+    animation: sk-note 0.6s var(--ease-out) both;
+    animation-delay: calc(var(--base, 0.2s) + 0.3s + var(--i, 0) * var(--pace, 0.11s));
+  }
+}
+
+/* drawn by the scroll position, step by step, as the drawing crosses the screen.
+ * Ranges are offsets from where the drawing enters (cover + a length), never a share of the cover
+ * range: on the home page the drawings sit in pinned pages, which stretch cover to the end of the stack.
+ * Lengths are in --u (1vh, capped in tokens.css) so tall screens draw no slower than a 900px one. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sk--scroll {
+      view-timeline: --sk block;
+    }
+
+    .sk--scroll .sk__line {
+      stroke-dasharray: 1 1.02;
+      stroke-dashoffset: 1.01;
+      animation: sk-draw linear both;
+      animation-timeline: --sk;
+      animation-range:
+        cover calc(calc(4 * var(--u)) + var(--i, 0) / var(--n, 1) * calc(40 * var(--u)))
+        cover calc(calc(16 * var(--u)) + var(--i, 0) / var(--n, 1) * calc(40 * var(--u)));
+    }
+
+    .sk--scroll .sk__wash {
+      animation: sk-fade linear both;
+      animation-timeline: --sk;
+      animation-range: cover calc(4 * var(--u)) cover calc(26 * var(--u));
+    }
+
+    .sk--scroll .sk__note {
+      animation: sk-note linear both;
+      animation-timeline: --sk;
+      animation-range:
+        cover calc(calc(10 * var(--u)) + var(--i, 0) / var(--n, 1) * calc(40 * var(--u)))
+        cover calc(calc(20 * var(--u)) + var(--i, 0) / var(--n, 1) * calc(40 * var(--u)));
+    }
+  }
+}
+
+/* ---------- Idle loops: once drawn, the sketches keep moving a little ----------
+ * Shapes tagged with an idle motion in app/lib/scenes are wrapped in a <g class="sk__idle">.
+ * --o is the pivot (viewBox units), --a the amplitude, --t the cycle, --d the delay. */
+
+.sk__idle {
+  transform-box: view-box;
+  transform-origin: var(--o, 50% 50%);
+}
+
+@keyframes idle-sway {
+  from { rotate: calc(var(--a, 3) * -1deg); }
+  to { rotate: calc(var(--a, 3) * 1deg); }
+}
+
+@keyframes idle-wave {
+  from { transform: skewY(calc(var(--a, 8) * -1deg)) scaleX(0.92); }
+  to { transform: skewY(calc(var(--a, 8) * 1deg)) scaleX(1); }
+}
+
+@keyframes idle-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.2; }
+}
+
+@keyframes idle-blink {
+  0%, 62%, 100% { opacity: 1; }
+  70%, 90% { opacity: 0.15; }
+}
+
+@keyframes idle-bob {
+  from { translate: 0 0; }
+  to { translate: 0 calc(var(--a, 3) * -1px); }
+}
+
+@keyframes idle-tick {
+  to { rotate: 360deg; }
+}
+
+/* rests, snaps out and back: a punch or a kick */
+@keyframes idle-jab {
+  0%, 50%, 100% { rotate: 0deg; }
+  58%, 68% { rotate: calc(var(--a, 30) * 1deg); }
+  80% { rotate: calc(var(--a, 30) * -0.1deg); }
+}
+
+/* a score that jumps up off the board and fades */
+@keyframes idle-pop {
+  0%, 52%, 100% { opacity: 0; scale: 0.5; translate: 0 10px; }
+  62% { opacity: 1; scale: 1.3; translate: 0 -6px; }
+  72% { opacity: 1; scale: 1; translate: 0 -12px; }
+  94% { opacity: 0; scale: 0.95; translate: 0 -26px; }
+}
+
+@keyframes idle-breathe {
+  from { scale: 1; }
+  to { scale: calc(1 + var(--a, 4) / 100); }
+}
+
+/* the hero's paper plane: in from the laptop, over the tatami, out past the scoreboard */
+@keyframes idle-fly {
+  0% { translate: 0 0; rotate: 10deg; opacity: 0; }
+  5% { opacity: 1; }
+  24% { translate: 180px -96px; rotate: -14deg; }
+  42% { translate: 370px -36px; rotate: 12deg; }
+  58% { translate: 540px -150px; rotate: -20deg; opacity: 1; }
+  66%, 100% { translate: 690px -214px; rotate: -24deg; opacity: 0; }
+}
+
+/* one dash of the stroke runs along its path, then nothing until the next gust */
+@keyframes idle-gust {
+  0% { stroke-dashoffset: 0.42; }
+  58%, 100% { stroke-dashoffset: -1.3; }
+}
+
+@keyframes sk-flow {
+  to { stroke-dashoffset: -0.1; }
+}
+
+.sk__flow {
+  fill: none;
+  stroke: var(--clay-deep);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 0.1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sk__idle--sway { animation: idle-sway var(--t, 4s) ease-in-out var(--d, 0s) infinite alternate; }
+  .sk__idle--wave { animation: idle-wave var(--t, 1.6s) ease-in-out var(--d, 0s) infinite alternate; }
+  .sk__idle--pulse { animation: idle-pulse var(--t, 1.5s) ease-in-out var(--d, 0s) infinite alternate; }
+  .sk__idle--blink { animation: idle-blink var(--t, 2.4s) step-end var(--d, 0s) infinite; }
+  .sk__idle--bob { animation: idle-bob var(--t, 3s) ease-in-out var(--d, 0s) infinite alternate; }
+  .sk__idle--tick { animation: idle-tick var(--t, 12s) steps(12, end) var(--d, 0s) infinite; }
+  .sk__idle--jab { animation: idle-jab var(--t, 2.2s) cubic-bezier(0.3, 0, 0.2, 1) var(--d, 0s) infinite; }
+  .sk__idle--pop { animation: idle-pop var(--t, 3.2s) ease-out var(--d, 0s) infinite both; }
+  .sk__idle--breathe { animation: idle-breathe var(--t, 3s) ease-in-out var(--d, 0s) infinite alternate; }
+  .sk__idle--fly { animation: idle-fly var(--t, 12s) ease-in-out var(--d, 2s) infinite both; }
+
+  .sk .sk__idle--gust .sk__line {
+    stroke-dasharray: 0.42 1.5;
+    animation: idle-gust var(--t, 4s) ease-in-out var(--d, 0s) infinite both;
+  }
+
+  .sk__flow {
+    opacity: 0.9;
+    animation: sk-flow var(--t, 1.4s) linear var(--d, 0s) infinite;
+  }
+}
+
+/* along a scroll-drawn arrow, the dots start once the arrow is drawn */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sk--scroll .sk__flow {
+      animation:
+        sk-fade linear both,
+        sk-flow var(--t, 1.4s) linear var(--d, 0s) infinite;
+      animation-timeline: --sk, auto;
+      animation-range:
+        cover calc(calc(16 * var(--u)) + var(--i, 0) / var(--n, 1) * calc(40 * var(--u))) cover calc(calc(24 * var(--u)) + var(--i, 0) / var(--n, 1) * calc(40 * var(--u))),
+        normal;
+    }
+  }
+}
+
+/* without motion, gusts and popping scores would only be clutter */
+@media (prefers-reduced-motion: reduce) {
+  .sk__idle--gust,
+  .sk__idle--pop {
+    display: none;
+  }
+}
+
+/* paused with the switch in the tab strip, or because the page is covered by the next one */
+.motion-paused :is(.sk__idle, .sk__idle--gust .sk__line, .sk__flow),
+.leaves-on .leaf.is-under :is(.sk__idle, .sk__idle--gust .sk__line, .sk__flow) {
+  animation-play-state: paused;
+}
+
+@supports (animation-timeline: view()) {
+  .motion-paused .sk--scroll .sk__flow,
+  .leaves-on .leaf.is-under .sk--scroll .sk__flow {
+    animation-play-state: running, paused;
+  }
+}
+
+/* ---------- Taped prints ---------- */
+
+.taped {
+  --tilt: -1.2deg;
+  position: relative;
+  margin: 0;
+  padding: clamp(12px, 1.5vw, 20px);
+}
+
+.taped__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.taped__paper {
+  position: relative;
+  padding: clamp(6px, 0.8vw, 10px);
+  background: var(--paper-card);
+  box-shadow: var(--shadow-paper);
+  rotate: var(--tilt);
+}
+
+.taped__shot {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--paper-deep);
+}
+
+.taped__shot img {
+  object-fit: cover;
+  object-position: top left;
+}
+
+.taped__caption {
+  padding: 10px 4px 2px;
+  font-family: var(--font-hand);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--clay-deep);
+}
+
+.tape {
+  position: absolute;
+  z-index: 2;
+  width: clamp(64px, 7vw, 104px);
+  height: clamp(20px, 2vw, 28px);
+  background: var(--tape);
+  clip-path: polygon(3% 8%, 97% 0, 100% 30%, 96% 52%, 100% 76%, 95% 100%, 4% 94%, 0 70%, 4% 48%, 0 24%);
+  pointer-events: none;
+}
+
+.tape--l { left: -18px; top: -10px; rotate: -24deg; }
+.tape--r { right: -18px; top: -10px; rotate: 18deg; background: var(--tape-blush); }
+.tape--t { left: 50%; top: -12px; translate: -50% 0; rotate: -3deg; background: var(--tape-sage); }
+
+@keyframes taped-settle {
+  from {
+    opacity: 0.35;
+    translate: 0 56px;
+    rotate: calc(var(--tilt) * -2.5);
+  }
+}
+
+@keyframes tape-land {
+  from { opacity: 0; scale: 1.25; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .taped--settle {
+      view-timeline: --taped block;
+    }
+
+    .taped--settle .taped__paper {
+      animation: taped-settle linear both;
+      animation-timeline: --taped;
+      animation-range: entry 0% cover calc(42 * var(--u));
+    }
+
+    .taped--settle .tape {
+      animation: tape-land linear both;
+      animation-timeline: --taped;
+      animation-range: cover calc(28 * var(--u)) cover calc(44 * var(--u));
+    }
+  }
+}
+
+/* ---------- Doodles and dividers ---------- */
+
+.doodle {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.divider {
+  padding-block: var(--space-md);
+}
+
+.divider .sk {
+  width: min(100%, 960px);
+  height: auto;
+  margin-inline: auto;
+}
+
+/* the margin doodles live in the page gutters, so only on screens wide enough to have gutters */
+.gutter-doodle {
+  display: none;
+}
+
+@media (min-width: 1400px) {
+  .gutter-doodle {
+    display: block;
+    position: absolute;
+    width: min(88px, calc((100% - min(100%, var(--container))) / 2 + var(--gutter) - 24px));
+    height: auto;
+    pointer-events: none;
+  }
+}

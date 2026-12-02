@@ -1,189 +1,249 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { products } from "./data/products";
-import HeroIndex, { type IndexItem } from "./components/HeroIndex";
+import { cutouts } from "./data/cutouts";
 import SystemMap from "./components/SystemMap";
+import Bookmarks, { type Bookmark } from "./components/Bookmarks";
+import SketchArt from "./components/sketch/SketchArt";
+import Taped from "./components/sketch/Taped";
+import Leaf from "./components/sketch/Leaf";
+import { Doodle } from "./components/sketch/Doodle";
+import { heroArena, underlineMark, pencilLine, pencilNib, projectDoodle, scissors } from "./lib/scenes";
 
-const indexItems: IndexItem[] = products.map((p) => ({
-  slug: p.slug,
-  name: p.name,
-  category: p.category,
-  year: p.timeline.match(/\d{4}/)?.[0] ?? p.timeline,
-  src: p.gallery[0].src,
-  caption: p.gallery[0].caption,
-}));
+type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
-const builds = [
-  {
-    title: "Venue software",
-    line: "Desktop apps that run a whole event offline, in Rust, Tauri and SvelteKit.",
-    links: [{ href: "/products/ambrilindo", label: "Arena Desktop" }],
-  },
-  {
-    title: "Video review",
-    line: "Multi-camera replay for referees, built in Rust with egui.",
-    links: [{ href: "/products/ambrilindo-vr", label: "Ambrilindo VR" }],
-  },
-  {
-    title: "Web platforms",
-    line: "Django sites with live brackets, registration, dashboards and point of sale.",
-    links: [
-      { href: "/products/ambrilindo-web", label: "Ambrilindo Web Portal" },
-      { href: "/products/magerpol", label: "MagerPOL" },
-      { href: "/products/campusconnect", label: "CampusConnect" },
-      { href: "/products/piggypoggo", label: "PiggyPoggo" },
-    ],
-  },
-  {
-    title: "Document AI",
-    line: "OCR and document sorting on AWS Textract and scikit-learn.",
-    links: [{ href: "/products/ajs", label: "Atika Shipping Agency" }],
-  },
+/** the pages of the stack, in order; each gets a bookmark tab once it is reached */
+const pages: Bookmark[] = [
+  { id: "hello", label: "Hello" },
+  { id: "paper", label: "Paper" },
+  { id: "magnum-opus", label: "Magnum opus" },
+  { id: "projects", label: "Projects" },
+  { id: "field", label: "In the field" },
 ];
 
-const events = [
-  { name: "PORPROV VIII Kaltim 2026", place: "Kabupaten Paser", dates: "19 to 21 Nov 2026" },
-  { name: "Kejuaraan Karate Bushido I, festival", place: "Tenggarong", dates: "7 Nov 2026" },
-  { name: "Kejuaraan Karate Bushido I", place: "Samarinda", dates: "2 to 4 Oct 2026" },
+/** card widths on the six-column pinboard */
+const span: Record<string, number> = {
+  ambrilindo: 4,
+  "ambrilindo-vr": 2,
+  "ambrilindo-web": 2,
+  ajs: 2,
+  magerpol: 2,
+  campusconnect: 3,
+  piggypoggo: 3,
+};
+
+const prints = [
+  {
+    src: "/images/products/ambrilindo-bracket.png",
+    alt: "A kumite bracket with match results and the winners, in Arena Desktop",
+    caption: "Brackets, scored and closed.",
+    tilt: -1.4,
+  },
+  {
+    src: "/images/products/ambrilindo-schedule.png",
+    alt: "A multi-day schedule across sessions and tatami, in Arena Desktop",
+    caption: "Schedules, every category on a tatami.",
+    tilt: 1.6,
+  },
+  {
+    src: "/images/products/ambrilindo-medals.png",
+    alt: "A medal tally by club, in Arena Desktop",
+    caption: "Medal tallies, club by club.",
+    tilt: -0.8,
+  },
 ];
 
 export default function Home() {
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="container">
-          <div className="hero__head">
-            <h1 id="hero-title">Software that runs sports events</h1>
-            <div className="hero__aside">
-              <p className="lead">Fullstack developer and co-founder of Ambrilindo, in Samarinda.</p>
-              <div className="actions">
-                <a href="mailto:wellysetiarahman2806@gmail.com" className="btn btn--primary">
-                  Email me
-                </a>
-                <Link href="/products" className="btn btn--secondary">
-                  All projects
-                </Link>
+      <Bookmarks items={pages} />
+
+      <div className="leaves">
+        {/* ---------- hello ---------- */}
+        <Leaf id="hello" index={0} seed={11}>
+          <section className="hero" aria-labelledby="hero-title">
+            <div className="container hero__grid">
+              <div className="hero__text">
+                <p className="hand hero__hand">Hi, I’m Welly</p>
+                <h1 id="hero-title">
+                  A brief story,{" "}
+                  <em>
+                    in sketches
+                    <SketchArt sketch={underlineMark(41)} className="hero__underline" mode="load" pace={0.35} preserveAspectRatio="none" />
+                  </em>
+                </h1>
+                <p className="lead">
+                  Fullstack developer and co-founder of Ambrilindo, based in Samarinda. Turn the pages to see what I
+                  build.
+                </p>
               </div>
-            </div>
-          </div>
-          <HeroIndex items={indexItems} />
-        </div>
-      </section>
-
-      <SystemMap />
-
-      <section className="case" aria-labelledby="case-title">
-        <div className="container">
-          <div className="head-split">
-            <h2 id="case-title">A tournament from draw to results</h2>
-            <p className="lead">
-              Arena Desktop at PORPROV VIII Kaltim 2026: 17 categories, two tatami, three days.{" "}
-              <Link href="/products/ambrilindo" className="text-link">
-                Open the project
-              </Link>
-            </p>
-          </div>
-
-          <figure className="case__lead">
-            <div className="shot">
-              <Image
-                src="/images/products/ambrilindo-bracket.png"
-                alt="Kumite bracket with match results and the winners in Arena Desktop"
-                width={1440}
-                height={900}
-                sizes="(max-width: 60rem) 100vw, 1312px"
-              />
-            </div>
-            <figcaption>The Kumite -50 kg Putri bracket, scored and closed.</figcaption>
-          </figure>
-
-          <div className="case__pair">
-            <figure>
-              <div className="shot">
-                <Image
-                  src="/images/products/ambrilindo-schedule.png"
-                  alt="Three-day schedule across sessions and tatami in Arena Desktop"
-                  width={1440}
-                  height={900}
-                  sizes="(max-width: 60rem) 100vw, 760px"
+              <div className="hero__art">
+                <SketchArt
+                  sketch={heroArena()}
+                  mode="load"
+                  label="A pen sketch of a karate venue: the tournament app on a laptop, a scoreboard for each tatami, a replay camera on a tripod and the jury tablets."
                 />
               </div>
-              <figcaption>The three-day schedule, every category placed on a tatami.</figcaption>
-            </figure>
-            <figure>
-              <div className="shot">
-                <Image
-                  src="/images/products/ambrilindo-medals.png"
-                  alt="Medal tally by club in Arena Desktop"
-                  width={1440}
-                  height={900}
-                  sizes="(max-width: 60rem) 100vw, 520px"
-                />
+            </div>
+            <Doodle kind="loop" seed={318} className="gutter-doodle gutter-doodle--hero" />
+          </section>
+        </Leaf>
+
+        {/* ---------- from paper to software ---------- */}
+        <Leaf id="paper" index={1} seed={23}>
+          <section className="sec press" aria-labelledby="press-title">
+            <div className="container press__grid">
+              <div className="press__text">
+                <p className="eyebrow eyebrow-row">
+                  <Doodle kind="belt" seed={402} />
+                  From paper to software
+                </p>
+                <h2 id="press-title" className="reveal">
+                  Most of the work starts <em>on paper.</em>
+                </h2>
+                <p className="lead reveal">
+                  Registration forms, document checks, score sheets and record books. For six years I have been turning
+                  them into software that people use in the field.
+                </p>
+                <figure className="press__eagle" aria-hidden="true">
+                  <span className="tape tape--t" />
+                  <Image src="/images/clippings/eagle-ripped.webp" alt="" width={871} height={900} sizes="(max-width: 60rem) 44vw, 300px" unoptimized />
+                </figure>
               </div>
-              <figcaption>The medal tally by club.</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
 
-      <section className="builds" aria-labelledby="builds-title">
-        <div className="container builds__grid">
-          <h2 id="builds-title">What I build</h2>
-          <dl className="rows">
-            {builds.map((b) => (
-              <div key={b.title} className="rows__row">
-                <dt>{b.title}</dt>
-                <dd>
-                  <p>{b.line}</p>
-                  <ul className="rows__links">
-                    {b.links.map((l) => (
-                      <li key={l.href}>
-                        <Link href={l.href} className="text-link">
-                          {l.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
+              <div className="press__art">
+                <SketchArt sketch={scissors()} className="press__scissors" mode="static" />
+                <div className="press__layers">
+                  <Image
+                    className="press__page"
+                    src="/images/clippings/welly-page.webp"
+                    alt="A newspaper-style clipping headlined Turning paper into software, with a halftone photo of Welly Setia Rahman and three figures: 6 years building software, more than 20 championships run, and 2,000 athletes at one event."
+                    width={1025}
+                    height={1043}
+                    sizes="(max-width: 60rem) 92vw, 640px"
+                    unoptimized
+                  />
+                  <Image className="press__shadow" src="/images/clippings/welly-figure.webp" alt="" width={1025} height={1043} sizes="(max-width: 60rem) 92vw, 640px" unoptimized aria-hidden="true" />
+                  <Image className="press__figure" src="/images/clippings/welly-figure.webp" alt="" width={1025} height={1043} sizes="(max-width: 60rem) 92vw, 640px" unoptimized />
+                </div>
               </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+            </div>
+            <Doodle kind="flags" seed={300} className="gutter-doodle gutter-doodle--press" />
+          </section>
+        </Leaf>
 
-      <section className="band" aria-labelledby="where-title">
-        <div className="container where">
-          <div className="where__text">
-            <h2 id="where-title">Built in Samarinda, East Kalimantan</h2>
-            <p className="lead">
-              On the provincial tournament committee of FORKI Kalimantan Timur since 2025.
-            </p>
-            <Link href="/profile" className="btn btn--secondary">
-              Read the profile
-            </Link>
-          </div>
+        {/* ---------- magnum opus ---------- */}
+        <Leaf id="magnum-opus" index={2} seed={37}>
+          <SystemMap />
+        </Leaf>
 
-          <table className="sheet">
-            <caption>Recent events run on Ambrilindo</caption>
-            <thead>
-              <tr>
-                <th scope="col">Event</th>
-                <th scope="col">Place</th>
-                <th scope="col">Dates</th>
-              </tr>
-            </thead>
-            <tbody>
-              {events.map((e) => (
-                <tr key={e.name}>
-                  <th scope="row">{e.name}</th>
-                  <td>{e.place}</td>
-                  <td className="num">{e.dates}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        {/* ---------- projects ---------- */}
+        <Leaf id="projects" index={3} seed={41}>
+          <section className="sec projects" aria-labelledby="projects-title">
+            <div className="container">
+              <div className="sec__head">
+                <div>
+                  <p className="eyebrow eyebrow-row">
+                    <Doodle kind="loop" seed={366} />
+                    Projects
+                  </p>
+                  <h2 id="projects-title" className="reveal">
+                    What I <em>build</em>
+                  </h2>
+                </div>
+                <p className="lead reveal">Venue software, video review, web platforms and document AI.</p>
+              </div>
+
+              <ul className="cards">
+                {products.map((p, i) => {
+                  const cut = cutouts[p.slug];
+                  const style: Vars = { "--span": span[p.slug] ?? 2 };
+                  return (
+                    <li key={p.slug} className="card" style={style}>
+                      <div className="card__art">
+                        <Taped
+                          src={p.gallery[0].src}
+                          alt=""
+                          tilt={i % 2 ? 1.1 : -1.1}
+                          tape={i % 3 === 0 ? "left" : i % 3 === 1 ? "top" : "right"}
+                          seed={700 + i * 13}
+                          sizes={(span[p.slug] ?? 2) >= 3 ? "(max-width: 60rem) 92vw, 660px" : "(max-width: 60rem) 92vw, 440px"}
+                        />
+                        {cut ? (
+                          <Image
+                            className="card__cut"
+                            src={cut.src}
+                            alt=""
+                            width={cut.width}
+                            height={cut.height}
+                            sizes="(max-width: 60rem) 40vw, 220px"
+                            unoptimized
+                            style={{ "--cut-tilt": `${cut.tilt}deg` } as Vars}
+                          />
+                        ) : (
+                          <SketchArt sketch={projectDoodle(p.slug)} className="card__doodle" />
+                        )}
+                      </div>
+                      <p className="eyebrow card__category">{p.category}</p>
+                      <h3 className="card__name">
+                        <Link href={`/products/${p.slug}`}>{p.name}</Link>
+                      </h3>
+                      <p className="card__line">{p.tagline}</p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+        </Leaf>
+
+        {/* ---------- in the field ---------- */}
+        <Leaf id="field" index={4} seed={53}>
+          <section className="sec story" aria-labelledby="field-title">
+            <div className="container story__grid">
+              <div className="story__intro">
+                <p className="eyebrow eyebrow-row">
+                  <Doodle kind="medal" seed={334} />
+                  In the field
+                </p>
+                <h2 id="field-title" className="reveal">
+                  Built in Samarinda, <em>used across East Kalimantan</em>
+                </h2>
+                <p className="lead reveal">
+                  On the provincial tournament committee of FORKI Kalimantan Timur since 2025, running the scoring table
+                  and checking athlete data at championships.
+                </p>
+                <div className="actions reveal">
+                  <Link href="/profile" className="btn btn--secondary">
+                    Read the profile
+                  </Link>
+                </div>
+              </div>
+              <div className="story__shots">
+                <SketchArt sketch={pencilLine(77)} className="story__pencil" mode="static" preserveAspectRatio="none" />
+                <div className="story__nib" aria-hidden="true">
+                  <SketchArt sketch={pencilNib()} mode="static" />
+                </div>
+                {prints.map((s, i) => (
+                  <Taped
+                    key={s.src}
+                    src={s.src}
+                    alt={s.alt}
+                    caption={s.caption}
+                    tilt={s.tilt}
+                    tape={i === 1 ? "top" : i === 2 ? "left" : "both"}
+                    seed={613 + i * 29}
+                    sizes="(max-width: 60rem) 92vw, 760px"
+                    className={`story__shot story__shot--${i + 1}`}
+                  />
+                ))}
+              </div>
+            </div>
+            <Doodle kind="trophy" seed={351} className="gutter-doodle gutter-doodle--story" />
+          </section>
+        </Leaf>
+      </div>
     </>
   );
 }

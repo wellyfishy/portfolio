@@ -1,0 +1,553 @@
+/* ---------- Page frame ---------- */
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.site-main {
+  flex: 1;
+  display: block;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-md);
+  top: -120px;
+  z-index: calc(var(--z-sticky-nav) + 1);
+  padding: 12px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: var(--space-md);
+}
+
+/* ---------- Navigation ---------- */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky-nav);
+  border-bottom: 1px solid transparent;
+  background: color-mix(in oklab, var(--paper) 84%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+}
+
+@keyframes nav-edge {
+  to {
+    border-bottom-color: var(--rule);
+    box-shadow: 0 10px 24px -22px rgb(42 36 32 / 0.6);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .nav {
+    animation: nav-edge linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .nav { border-bottom-color: var(--rule); }
+}
+
+/* on the home page the bookmark tabs sit under the nav and draw the edge themselves */
+body:has(.bookmarks) .nav {
+  animation: none;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: var(--nav-h);
+}
+
+.nav__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.nav__mark::before {
+  content: "";
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--clay);
+  border-radius: 2px;
+  rotate: -8deg;
+  transition: rotate var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+
+.nav__mark:hover::before {
+  rotate: 37deg;
+  background-color: var(--clay-wash);
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 34px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.nav__links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.nav__links a:not(.nav__email)::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: 7px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--clay);
+  rotate: -1.4deg;
+  scale: 0 1;
+  transform-origin: left center;
+  transition: scale var(--dur-short) var(--ease-out);
+}
+
+.nav__links a:hover::after,
+.nav__links a[aria-current="page"]::after {
+  scale: 1 1;
+}
+
+.nav__links a.nav__email {
+  padding-inline: 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.nav__links a.nav__email:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.nav__email-icon,
+.nav__short {
+  display: none;
+}
+
+/* phones: GitHub goes, the email pill becomes a 44px envelope (its text kept for screen readers) */
+@media (max-width: 40rem) {
+  .nav__hide-sm { display: none; }
+  .nav__inner { gap: var(--space-sm); }
+  .nav__links { gap: 10px; }
+  .nav__mark { font-size: 1.5rem; }
+
+  .nav__links a.nav__email {
+    justify-content: center;
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  .nav__email-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nav__email-icon {
+    display: block;
+  }
+}
+
+/* narrow phones: "Introduction" shows as "Intro" */
+@media (max-width: 30rem) {
+  .nav__long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nav__short {
+    display: inline;
+  }
+}
+
+@media (max-width: 23.5rem) {
+  .nav__links { gap: 8px; }
+  .nav__mark { font-size: 1.25rem; gap: 8px; }
+}
+
+/* the narrowest phones: the wordmark is just its clay square (the link keeps its name) */
+@media (max-width: 21rem) {
+  .nav__mark {
+    justify-content: center;
+    min-width: 44px;
+  }
+
+  .nav__mark::before {
+    width: 16px;
+    height: 16px;
+  }
+
+  .nav__mark-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Controls ---------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding-inline: 26px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    translate var(--dur-micro) var(--ease-out);
+}
+
+.btn--primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn--primary:hover {
+  background: var(--clay-deep);
+  translate: 0 -1px;
+}
+
+.btn--primary:active {
+  translate: 0 0;
+}
+
+/* clay, for the one thing on a page to take away (the profile's CV downloads); paper on clay-deep is 5.5:1 */
+.btn--accent {
+  background: var(--clay-deep);
+  color: var(--paper-card);
+  box-shadow: 0 1px 0 rgb(42 36 32 / 0.25), 0 10px 18px -10px rgb(157 70 40 / 0.7);
+}
+
+.btn--accent:hover {
+  background: var(--ink);
+  translate: 0 -1px;
+}
+
+.btn--accent:active {
+  translate: 0 0;
+}
+
+.btn--secondary {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.btn--secondary:hover {
+  background: color-mix(in oklab, var(--paper-deep) 70%, transparent);
+}
+
+.btn--secondary:active {
+  background: var(--paper-deep);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  translate: none;
+}
+
+.text-link {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--clay);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  transition: color var(--dur-short) var(--ease-out), text-decoration-color var(--dur-short) var(--ease-out);
+}
+
+.text-link:hover {
+  color: var(--clay-deep);
+  text-decoration-color: var(--clay-deep);
+}
+
+/* ---------- the pause-motion switch (MotionToggle), on every page that loops ---------- */
+
+.motion-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 1.5px solid color-mix(in oklab, var(--ink) 55%, transparent);
+  border-radius: 22px 19px 21px 23px / 21px 23px 19px 22px;
+  background: var(--paper-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+
+.motion-toggle:hover {
+  border-color: var(--ink);
+  background: var(--paper);
+}
+
+.motion-toggle__icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--clay-deep);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.motion-toggle__icon path:only-child {
+  fill: var(--clay-deep);
+  stroke-width: 1.6;
+}
+
+/* nothing loops with reduced motion, so there is nothing to pause */
+@media (prefers-reduced-motion: reduce) {
+  .motion-toggle {
+    display: none;
+  }
+}
+
+/* ---------- Sections ---------- */
+
+.sec {
+  position: relative;
+  padding-block: var(--section-gap-s);
+}
+
+.sec__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-lg) var(--gap-columns);
+  align-items: end;
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
+
+.sec__head .lead {
+  justify-self: end;
+}
+
+.eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--space-md);
+}
+
+@media (max-width: 60rem) {
+  .sec__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sec__head .lead {
+    justify-self: start;
+  }
+}
+
+/* text rises into place as it scrolls in */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover calc(28 * var(--u));
+    }
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  position: relative;
+  z-index: var(--z-raised);
+  margin-top: var(--space-2xl);
+  padding-block: clamp(80px, 9vw, 128px) var(--space-xl);
+  background: var(--night);
+  color: var(--night-ink);
+  /* a torn top edge */
+  clip-path: polygon(
+    0 10px, 3% 3px, 7% 12px, 11% 5px, 15% 13px, 19% 2px, 24% 10px, 28% 4px, 33% 14px, 37% 6px,
+    42% 11px, 46% 1px, 51% 9px, 55% 4px, 60% 13px, 64% 5px, 69% 10px, 73% 2px, 78% 12px, 82% 6px,
+    87% 13px, 91% 3px, 95% 10px, 100% 4px, 100% 100%, 0 100%
+  );
+}
+
+.footer__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-2xl) var(--gap-columns);
+  align-items: end;
+}
+
+.footer__statement {
+  max-width: 15ch;
+  font-family: var(--font-serif);
+  font-size: var(--text-section);
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.footer__statement em {
+  font-style: italic;
+  color: var(--night-clay);
+}
+
+.footer__swoosh {
+  width: min(100%, 460px);
+  margin-top: var(--space-md);
+}
+
+.footer .sk__line--clay {
+  stroke: var(--night-clay);
+}
+
+.footer__reach {
+  display: grid;
+  gap: var(--space-lg);
+  justify-items: start;
+}
+
+.footer__sign {
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--night-clay);
+  rotate: -3deg;
+}
+
+.footer__email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-style: italic;
+  color: var(--night-ink);
+  text-decoration-color: var(--night-clay);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  overflow-wrap: anywhere;
+}
+
+.footer__email:hover {
+  color: var(--night-clay);
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--night-ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.footer__links a:hover {
+  color: var(--night-clay);
+}
+
+.footer__base {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid rgb(241 235 225 / 0.14);
+  color: var(--night-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 60rem) {
+  .footer__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

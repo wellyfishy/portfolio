@@ -1,0 +1,820 @@
+/* ---------- Home: hero ---------- */
+
+.hero {
+  position: relative;
+  padding-block: clamp(28px, 4.5vw, 72px) clamp(32px, 4vw, 64px);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-xl) var(--gap-columns);
+  align-items: center;
+}
+
+.hero__hand {
+  display: inline-block;
+  margin-bottom: var(--space-md);
+  rotate: -2deg;
+}
+
+.hero h1 {
+  max-width: 10ch;
+  margin-bottom: var(--space-lg);
+  font-size: clamp(3rem, 6.2vw + 0.75rem, 6.5rem);
+  letter-spacing: -0.032em;
+  line-height: 0.98;
+}
+
+.hero h1 em {
+  position: relative;
+  white-space: nowrap;
+}
+
+.hero__underline {
+  --base: 0.95s;
+  position: absolute;
+  left: -2%;
+  bottom: -0.12em;
+  width: 104%;
+  height: 0.3em;
+  pointer-events: none;
+}
+
+.hero .lead {
+  max-width: 32ch;
+  margin-bottom: var(--space-xl);
+}
+
+.hero__art .sk {
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__text > * {
+    animation: rise 0.9s var(--ease-out) both;
+  }
+
+  .hero__text > :nth-child(2) { animation-delay: 0.08s; }
+  .hero__text > :nth-child(3) { animation-delay: 0.2s; }
+  .hero__text > :nth-child(4) { animation-delay: 0.3s; }
+}
+
+.gutter-doodle--hero { right: 12px; bottom: 6%; }
+
+@media (max-width: 60rem) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__art .sk {
+    max-width: 560px;
+  }
+}
+
+/* ---------- Home: the newspaper clipping ---------- */
+
+.press__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-areas: "art text";
+  gap: var(--space-2xl) clamp(40px, 6vw, 96px);
+  align-items: center;
+}
+
+.press__text { grid-area: text; }
+.press__art { grid-area: art; position: relative; }
+
+/* scissors still cutting the clipping out, along a dashed line */
+.press__scissors {
+  position: absolute;
+  z-index: 3;
+  top: 7%;
+  left: -7%;
+  width: min(40%, 240px);
+  height: auto;
+  rotate: -3deg;
+  pointer-events: none;
+}
+
+.press__text .lead {
+  margin-top: var(--space-lg);
+}
+
+.press__layers {
+  position: relative;
+  aspect-ratio: 1025 / 1043;
+  rotate: -1deg;
+}
+
+.press__layers img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.press__page {
+  filter: drop-shadow(0 2px 2px rgb(42 36 32 / 0.12)) drop-shadow(0 22px 28px rgb(42 36 32 / 0.22));
+}
+
+/* The figure is cut out of the page and lifted off it; the page keeps the hole.
+   The resting state is the lifted one, so it reads even without scroll animation. */
+.press__figure {
+  transform-origin: 62% 30%;
+  translate: -1% -2.2%;
+  rotate: -2.2deg;
+  scale: 1.015;
+}
+
+.press__shadow {
+  filter: brightness(0) blur(10px);
+  opacity: 0.32;
+  transform-origin: 62% 30%;
+  translate: 0.2% 1.2%;
+  rotate: -2.2deg;
+}
+
+.press__eagle {
+  position: relative;
+  width: min(72%, 320px);
+  margin: var(--space-2xl) 0 0 auto;
+  rotate: 4deg;
+  filter: drop-shadow(0 2px 2px rgb(42 36 32 / 0.12)) drop-shadow(0 20px 24px rgb(42 36 32 / 0.26));
+}
+
+.press__eagle img {
+  width: 100%;
+}
+
+.press__eagle .tape--t {
+  top: 3%;
+}
+
+@keyframes press-lift {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+
+@keyframes press-shadow {
+  from {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@keyframes eagle-in {
+  from {
+    opacity: 0;
+    translate: 0 64px;
+    rotate: -8deg;
+  }
+}
+
+/* once lifted, the figure floats a little above its page, and the eagle flutters on its tape */
+@keyframes figure-float {
+  0% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2.6%) rotate(-1.2deg); }
+  100% { transform: translateY(-1.2%) rotate(0.8deg); }
+}
+
+@keyframes shadow-float {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  50% { transform: translate(1.2%, 2.8%) scale(1.03); opacity: 0.7; }
+  100% { transform: translate(0.6%, 1.6%) scale(1.015); opacity: 0.85; }
+}
+
+.press__eagle {
+  transform-origin: 50% 4%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press__figure { animation: figure-float 3.6s ease-in-out infinite alternate; }
+  .press__shadow { animation: shadow-float 3.6s ease-in-out infinite alternate; }
+  .press__eagle { animation: breeze 4.4s ease-in-out -2s infinite; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .press__layers {
+      view-timeline: --press block;
+    }
+
+    .press__figure {
+      animation:
+        press-lift linear both,
+        figure-float 3.6s ease-in-out infinite alternate;
+      animation-timeline: --press, auto;
+      animation-range: cover calc(20 * var(--u)) cover calc(70 * var(--u)), normal;
+    }
+
+    .press__shadow {
+      animation:
+        press-shadow linear both,
+        shadow-float 3.6s ease-in-out infinite alternate;
+      animation-timeline: --press, auto;
+      animation-range: cover calc(20 * var(--u)) cover calc(70 * var(--u)), normal;
+    }
+
+    .press__eagle {
+      animation:
+        eagle-in linear both,
+        breeze 4.4s ease-in-out -2s infinite;
+      animation-timeline: view(), auto;
+      animation-range: entry 0% cover calc(40 * var(--u)), normal;
+    }
+
+    /* on phones the page pins with the clipping low on the screen, so it has to land sooner */
+    @media (max-width: 40rem) {
+      .press__figure,
+      .press__shadow {
+        animation-range: cover calc(10 * var(--u)) cover calc(50 * var(--u)), normal;
+      }
+
+      .press__eagle {
+        animation-range: entry 0% entry 100%, normal;
+      }
+    }
+  }
+}
+
+.gutter-doodle--press { left: 12px; top: 62%; }
+
+/* the margin doodles are small and can sit low on a page when it pins, so each draws as it comes in
+   (its own entry) and is done once it is fully on screen */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sk--scroll.gutter-doodle .sk__line {
+      animation-range:
+        entry calc(var(--i, 0) / var(--n, 1) * 70%)
+        entry calc(30% + var(--i, 0) / var(--n, 1) * 70%);
+    }
+  }
+}
+
+@media (max-width: 60rem) {
+  /* on small screens the eagle drops below the clipping and overlaps its corner */
+  .press__grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .press__text {
+    display: contents;
+  }
+
+  .press__art {
+    order: 1;
+    margin-top: var(--space-xl);
+  }
+
+  .press__scissors {
+    top: 5%;
+    left: -1%;
+    width: min(50%, 240px);
+  }
+
+  .press__eagle {
+    order: 2;
+    z-index: 2;
+    width: min(46%, 240px);
+    margin: -14% auto 0 2%;
+  }
+}
+
+/* ---------- Home: one tournament, as a stack of prints ---------- */
+
+.story__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-2xl) clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+
+.story__intro {
+  position: sticky;
+  top: calc(var(--head) + 24px);
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.story__intro .eyebrow-row {
+  margin-bottom: 0;
+}
+
+.story__shots {
+  position: relative;
+  display: grid;
+  gap: clamp(40px, 5vw, 80px);
+  padding-left: clamp(28px, 4vw, 56px);
+}
+
+.story__pencil {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 100%;
+}
+
+/* the pencil rides the end of the line as it is drawn, scribbling; its tip is 101px down its box */
+.story__nib {
+  position: absolute;
+  z-index: 2;
+  left: -6px;
+  top: calc(100% - 101px);
+  width: 32px;
+  height: 104px;
+  pointer-events: none;
+}
+
+.story__nib .sk {
+  height: 100%;
+  transform-origin: 50% 97%;
+  rotate: 24deg;
+}
+
+/* it fades in as it starts, so it never rests above the line before there is a line */
+@keyframes nib-ride {
+  from { top: -101px; opacity: 0; }
+  6% { opacity: 1; }
+  to { top: calc(100% - 101px); opacity: 1; }
+}
+
+@keyframes nib-scribble {
+  from { transform: rotate(-6deg) translateX(-1px); }
+  to { transform: rotate(7deg) translateX(2px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .story__nib .sk {
+    animation: nib-scribble 0.26s ease-in-out infinite alternate;
+  }
+}
+
+.story__shot--1 { margin-right: 10%; }
+.story__shot--2 { margin-left: 12%; }
+.story__shot--3 { margin-right: 4%; margin-left: 4%; }
+
+@keyframes pencil-down {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story__shots {
+      view-timeline: --story block;
+    }
+
+    .story__pencil,
+    .story__nib {
+      animation: pencil-down linear both;
+      animation-timeline: --story;
+      animation-range: cover 16% cover 84%;
+    }
+
+    .story__nib {
+      animation-name: nib-ride;
+    }
+  }
+}
+
+.gutter-doodle--story { right: 12px; top: 30%; }
+
+@media (max-width: 60rem) {
+  .story__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .story__intro {
+    position: static;
+  }
+
+  .story__shot--1,
+  .story__shot--2,
+  .story__shot--3 {
+    margin-inline: 0;
+  }
+}
+
+/* ---------- Home: system map ---------- */
+
+.map {
+  margin: 0;
+}
+
+.map__art .sk {
+  width: 100%;
+}
+
+.map__zone {
+  fill: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.map__title {
+  fill: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 27px;
+  letter-spacing: -0.015em;
+}
+
+.map__line {
+  fill: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+.map__label {
+  font-size: 23px;
+}
+
+.map__link {
+  cursor: pointer;
+}
+
+.map__link .map__title {
+  text-decoration: underline;
+  text-decoration-color: var(--clay);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  transition: fill var(--dur-short) var(--ease-out);
+}
+
+.map__link:hover .map__title {
+  fill: var(--clay-deep);
+}
+
+.map__legend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-lg) var(--gap-columns);
+  margin: var(--space-2xl) 0 0;
+  padding: var(--space-lg) 0 0;
+  border-top: 1px dashed color-mix(in oklab, var(--ink) 28%, transparent);
+  list-style: none;
+  counter-reset: legend;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.map__legend li {
+  counter-increment: legend;
+}
+
+.map__legend li::before {
+  content: counter(legend);
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-hand);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--clay-deep);
+}
+
+.map__legend strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* the stacked map for phones and tablets: smaller type, because its viewBox is only 360 wide */
+.map__art--tall {
+  display: none;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.map--tall .map__zone { font-size: 13px; }
+.map--tall .map__title { font-size: 22px; }
+.map--tall .map__line { font-size: 15px; }
+.map--tall .map__label { font-size: 19px; }
+.map--tall .map__link .map__title { text-underline-offset: 4px; }
+
+/* The stacked map is taller than the screen, so it draws by how much of it has come up from the
+   bottom edge (entry-crossing, the drawing's own height) rather than by viewport lengths: step i of n
+   draws once about i/n of the drawing is on screen. Its steps run top to bottom (lib/scenes). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sk--scroll.map--tall .sk__line {
+      animation-range:
+        entry-crossing calc(var(--i, 0) / var(--n, 1) * 92% + 6%)
+        entry-crossing calc(var(--i, 0) / var(--n, 1) * 92% + 18%);
+    }
+
+    .sk--scroll.map--tall .sk__wash {
+      animation-range: entry-crossing 32% entry-crossing 46%;
+    }
+
+    .sk--scroll.map--tall .sk__note {
+      animation-range:
+        entry-crossing calc(var(--i, 0) / var(--n, 1) * 92% + 12%)
+        entry-crossing calc(var(--i, 0) / var(--n, 1) * 92% + 22%);
+    }
+
+    .sk--scroll.map--tall .sk__flow {
+      animation-range:
+        entry-crossing calc(var(--i, 0) / var(--n, 1) * 92% + 18%)
+        entry-crossing calc(var(--i, 0) / var(--n, 1) * 92% + 26%),
+        normal;
+    }
+  }
+}
+
+/* below 72rem the wide drawing would shrink its labels under 13px, so the stacked one takes over */
+@media (max-width: 72rem) {
+  .map__art--wide {
+    display: none;
+  }
+
+  .map__art--tall {
+    display: block;
+  }
+
+  .map__legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: var(--text-md);
+  }
+}
+
+/* on tablets the stacked map and its legend sit side by side */
+@media (min-width: 48rem) and (max-width: 72rem) {
+  .map {
+    display: grid;
+    grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+    gap: var(--space-xl) var(--gap-columns);
+    align-items: center;
+  }
+
+  .map__art--tall {
+    margin: 0;
+  }
+
+  .map__legend {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .map__legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Home: projects, pinned to a board ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(48px, 6vw, 88px) var(--gap-columns);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  --span: 2;
+  position: relative;
+  grid-column: span var(--span);
+  padding-top: clamp(24px, 3vw, 44px);
+}
+
+.card__art {
+  position: relative;
+  transition: translate var(--dur-long) var(--ease-out);
+}
+
+.card__cut {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: -2%;
+  width: calc(88% / var(--span));
+  height: auto;
+  rotate: var(--cut-tilt, 4deg);
+  transform-origin: 50% 80%;
+  filter: drop-shadow(0 2px 2px rgb(42 36 32 / 0.14)) drop-shadow(0 16px 18px rgb(42 36 32 / 0.28));
+  pointer-events: none;
+  transition: rotate var(--dur-long) var(--ease-out), scale var(--dur-long) var(--ease-out);
+}
+
+.card__doodle {
+  position: absolute;
+  z-index: 3;
+  top: -4%;
+  right: 2%;
+  width: calc(56% / var(--span));
+  height: auto;
+  padding: 8px;
+  background: var(--paper-card);
+  box-shadow: var(--shadow-paper);
+  rotate: 5deg;
+  transition: rotate var(--dur-long) var(--ease-out);
+}
+
+/* hover only where there is a pointer that hovers; on touch the cut-outs move on their own (see the breeze below) */
+@media (hover: hover) {
+  .card:hover .card__art {
+    translate: 0 -6px;
+  }
+
+  .card:hover .card__cut {
+    rotate: calc(var(--cut-tilt, 4deg) * -0.6);
+    scale: 1.05;
+  }
+
+  .card:hover .card__doodle {
+    rotate: -3deg;
+  }
+
+  .card:hover .card__name a {
+    text-decoration: underline;
+    text-decoration-color: var(--clay);
+    text-decoration-thickness: 2px;
+  }
+}
+
+.card__category {
+  margin-top: var(--space-md);
+}
+
+/* the wide feature card: the cut-out stands off the corner instead of over the screen */
+.card:first-child .card__cut {
+  top: -6%;
+  right: -3%;
+}
+
+.card__name {
+  margin-top: 6px;
+  font-size: var(--text-title);
+}
+
+.card__name a {
+  text-decoration: none;
+}
+
+/* the whole card opens the project */
+.card__name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.card:has(a:focus-visible) {
+  outline: 2px solid var(--clay-deep);
+  outline-offset: 10px;
+  border-radius: var(--radius-sm);
+}
+
+.card__name a:focus-visible {
+  outline: none;
+}
+
+.card__line {
+  max-width: 46ch;
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+@keyframes cut-in {
+  from {
+    opacity: 0;
+    translate: 0 40%;
+  }
+}
+
+.card__doodle {
+  transform-origin: 50% 0;
+}
+
+.card:nth-child(2n) { --breeze-t: 4.2s; --breeze-d: -1.4s; }
+.card:nth-child(3n) { --breeze-t: 3.4s; --breeze-d: -2.6s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .card__cut,
+  .card__doodle {
+    animation: breeze var(--breeze-t, 3.8s) ease-in-out var(--breeze-d, 0s) infinite;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .card__cut,
+    .card__doodle {
+      animation:
+        cut-in linear both,
+        breeze var(--breeze-t, 3.8s) ease-in-out var(--breeze-d, 0s) infinite;
+      animation-timeline: view(), auto;
+      animation-range: entry 20% cover calc(48 * var(--u)), normal;
+    }
+  }
+}
+
+@media (max-width: 60rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card {
+    grid-column: auto;
+  }
+
+  .card:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .card__cut { width: 36%; }
+  .card:first-child .card__cut { width: 22%; top: 0; right: -2%; }
+  .card__doodle { width: 26%; }
+}
+
+@media (max-width: 40rem) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card__cut,
+  .card:first-child .card__cut { width: 32%; }
+  .card__doodle { width: 24%; }
+}
+
+/* ---------- Idle: paper in a light breeze ---------- */
+
+@keyframes breeze {
+  0%, 100% { transform: rotate(0deg) skewX(0deg) translateY(0); }
+  22% { transform: rotate(3.4deg) skewX(-2.6deg) translateY(-4px); }
+  45% { transform: rotate(-0.8deg) skewX(0.8deg) translateY(0); }
+  70% { transform: rotate(-2.6deg) skewX(1.8deg) translateY(-2px); }
+}
+
+@keyframes breeze-soft {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(1.1deg); }
+  70% { transform: rotate(-0.8deg); }
+}
+
+.story__shot .taped__paper {
+  transform-origin: 50% 0;
+}
+
+.story__shot--2 { --breeze-d: -3s; }
+.story__shot--3 { --breeze-d: -5.5s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .story__shot .taped__paper {
+    animation: breeze-soft 5.5s ease-in-out var(--breeze-d, 0s) infinite;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story__shot.taped--settle .taped__paper {
+      animation:
+        taped-settle linear both,
+        breeze-soft 5.5s ease-in-out var(--breeze-d, 0s) infinite;
+      animation-timeline: --taped, auto;
+      animation-range: entry 0% cover calc(42 * var(--u)), normal;
+    }
+  }
+}
+
+/* ---------- Home: what pauses on a covered page (the stack itself is in leaves.css) ---------- */
+
+/* a fully covered page pauses its loops, and so does the switch in the tab strip
+   (the sketches' own loops are paused at the end of sketch.css) */
+.motion-paused :is(.press__figure, .press__shadow, .press__eagle, .card__cut, .card__doodle, .story__shot .taped__paper, .story__nib .sk),
+.leaves-on .leaf.is-under :is(.press__figure, .press__shadow, .press__eagle, .card__cut, .card__doodle, .story__shot .taped__paper) {
+  animation-play-state: paused;
+}
+
+/* where they share an element with a scroll-driven animation, only the loop (listed second) pauses */
+@supports (animation-timeline: view()) {
+  .motion-paused :is(.press__figure, .press__shadow, .press__eagle, .card__cut, .card__doodle, .story__shot .taped__paper),
+  .leaves-on .leaf.is-under :is(.press__figure, .press__shadow, .press__eagle, .card__cut, .card__doodle, .story__shot .taped__paper) {
+    animation-play-state: running, paused;
+  }
+}
+

@@ -1,43 +1,29 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
+import SketchArt from "./sketch/SketchArt";
+import { Doodle } from "./sketch/Doodle";
+import { mapNodes, mapNodesTall, systemMap, systemMapTall, type MapNode } from "../lib/scenes";
 
-type Node = {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  title: string;
-  lines: string[];
-  href?: string;
-  hub?: boolean;
-};
+type Vars = CSSProperties & Record<`--${string}`, number>;
 
-const nodes: Node[] = [
-  { x: 0, y: 160, w: 280, h: 140, title: "ambrilindo.com", lines: ["Registration, live brackets", "and rankings"], href: "/products/ambrilindo-web" },
-  { x: 0, y: 430, w: 280, h: 100, title: "Spectators", lines: ["Follow on their phones"] },
-  { x: 460, y: 160, w: 280, h: 140, title: "Arena Desktop", lines: ["Venue laptop with the database,", "serves every screen"], href: "/products/ambrilindo", hub: true },
-  { x: 460, y: 440, w: 280, h: 100, title: "Ambrilindo VR", lines: ["Replay laptop by the tatami"], href: "/products/ambrilindo-vr" },
-  { x: 860, y: 36, w: 452, h: 88, title: "Scoreboard TV", lines: ["One per tatami"] },
-  { x: 860, y: 140, w: 452, h: 88, title: "Operator console", lines: ["Controls the match"] },
-  { x: 860, y: 244, w: 452, h: 88, title: "Jury tablets", lines: ["Judges enter their scores"] },
-  { x: 860, y: 348, w: 452, h: 88, title: "Coach and review tablets", lines: ["Video review requests and decisions"] },
-];
+/** where a node's text sits in its box, for the wide map and the tall one */
+const wideText = { pad: 22, title: 42, line: 72, gap: 24 };
+const tallText = { pad: 16, title: 32, line: 55, gap: 20 };
 
-function MapNode({ n }: { n: Node }) {
+function NodeLabel({ n, step, at = wideText }: { n: MapNode; step: number; at?: typeof wideText }) {
   const body = (
-    <>
-      <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={4} className={n.hub ? "map__box map__box--hub" : "map__box"} />
-      <text x={n.x + 20} y={n.y + 40} className="map__title">
+    <g className="sk__note map__node" style={{ "--i": step } as Vars}>
+      <text x={n.x + at.pad} y={n.y + at.title} className="map__title">
         {n.title}
       </text>
       {n.lines.map((line, i) => (
-        <text key={line} x={n.x + 20} y={n.y + 70 + i * 24} className="map__line">
+        <text key={line} x={n.x + at.pad} y={n.y + at.line + i * at.gap} className="map__line">
           {line}
         </text>
       ))}
-    </>
+    </g>
   );
-
-  if (!n.href) return <g>{body}</g>;
+  if (!n.href) return body;
   return (
     <a href={n.href} tabIndex={-1} className="map__link">
       {body}
@@ -45,68 +31,112 @@ function MapNode({ n }: { n: Node }) {
   );
 }
 
+/** labels for the arrows, placed to match systemMap() in lib/scenes */
+const edgeLabels = [
+  { x: 292, y: 190, text: "athletes in", step: 10 },
+  { x: 292, y: 292, text: "results out", step: 11 },
+  { x: 152, y: 372, text: "live brackets", step: 12 },
+  { x: 770, y: 478, text: "video review", step: 15 },
+];
+
+const edgeLabelsTall = [
+  { x: 300, y: 158, text: "live brackets", step: 2, anchor: "middle" },
+  { x: 300, y: 178, text: "on their phones", step: 2, anchor: "middle" },
+  { x: 76, y: 206, text: "athletes in", step: 3 },
+  { x: 204, y: 238, text: "results out", step: 3 },
+  { x: 222, y: 780, text: "video review", step: 11 },
+];
+
+const mapLabel =
+  "How the Ambrilindo products connect: ambrilindo.com sends registered athletes to Arena Desktop and receives the results back for spectators. At the venue, Arena Desktop runs the tournament and feeds the scoreboards, the operator console, the jury tablets and the coach and review tablets, and Ambrilindo VR handles video review.";
+
+/** Ambrilindo, drawn as one system: the web portal, the tournament app and video review. */
 export default function SystemMap() {
   return (
-    <section className="map-section" aria-labelledby="map-title">
+    <section className="sec map-sec" aria-labelledby="map-title">
       <div className="container">
-        <div className="head-split">
-          <h2 id="map-title">One laptop runs the whole venue</h2>
-          <p className="lead">
-            Arena Desktop serves every screen over the venue Wi-Fi, then syncs results to the web when it can.
+        <div className="sec__head">
+          <div>
+            <p className="eyebrow eyebrow-row">
+              <Doodle kind="stopwatch" seed={421} />
+              Magnum opus
+            </p>
+            <h2 id="map-title" className="reveal">
+              My magnum opus, <em>the Ambrilindo combo</em>
+            </h2>
+          </div>
+          <p className="lead reveal">
+            Three products that work as one: a web portal for registration and live results, an app that runs the
+            tournament, and video review for the referees.
           </p>
         </div>
 
         <figure className="map">
-          <svg
-            className="map__svg"
-            viewBox="0 0 1312 570"
-            role="img"
-            aria-label="How the Ambrilindo projects connect: ambrilindo.com sends registered athletes to Arena Desktop and receives results back for spectators. At the venue, Arena Desktop serves the scoreboard TV, the operator console, the jury tablets and the coach and review tablets over Wi-Fi, and Ambrilindo VR replays the challenged moment for the review."
-          >
-            <defs>
-              <marker id="map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" className="map__arrow" />
-              </marker>
-            </defs>
+          <div className="map__art map__art--wide">
+            <SketchArt sketch={systemMap()} label={mapLabel}>
+              <text x={0} y={22} className="map__zone">Online</text>
+              <text x={460} y={22} className="map__zone">At the venue</text>
+              {mapNodes.map((n, i) => (
+                <NodeLabel key={n.title} n={n} step={2 + i} />
+              ))}
+              {edgeLabels.map((l) => (
+                <text key={l.text} x={l.x} y={l.y} className="sk__note sk__note--clay map__label" style={{ "--i": l.step } as Vars}>
+                  {l.text}
+                </text>
+              ))}
+            </SketchArt>
+          </div>
 
-            <text x={0} y={20} className="map__zone">Online</text>
-            <text x={460} y={20} className="map__zone">At the venue, works offline</text>
-            <line x1={370} y1={0} x2={370} y2={570} className="map__divider" />
-
-            <line x1={280} y1={205} x2={456} y2={205} className="map__edge" markerEnd="url(#map-arrow)" />
-            <text x={292} y={194} className="map__label">Athletes in</text>
-            <line x1={460} y1={262} x2={284} y2={262} className="map__edge" markerEnd="url(#map-arrow)" />
-            <text x={292} y={288} className="map__label">Results out</text>
-
-            <line x1={140} y1={300} x2={140} y2={426} className="map__edge" markerEnd="url(#map-arrow)" />
-            <text x={152} y={372} className="map__label">Live brackets</text>
-
-            <line x1={740} y1={230} x2={800} y2={230} className="map__edge" />
-            <text x={746} y={218} className="map__label">Wi-Fi</text>
-            <line x1={800} y1={80} x2={800} y2={392} className="map__edge" />
-            {[80, 184, 288, 392].map((y) => (
-              <line key={y} x1={800} y1={y} x2={856} y2={y} className="map__edge" markerEnd="url(#map-arrow)" />
-            ))}
-
-            <polyline points="740,490 1086,490 1086,440" className="map__edge map__edge--open" markerEnd="url(#map-arrow)" />
-            <text x={770} y={478} className="map__label">Replays the challenged moment</text>
-
-            {nodes.map((n) => (
-              <MapNode key={n.title} n={n} />
-            ))}
-          </svg>
+          {/* phones get the same map stacked top to bottom */}
+          <div className="map__art map__art--tall">
+            <SketchArt sketch={systemMapTall()} label={mapLabel} className="map--tall">
+              <text x={0} y={20} className="map__zone">Online</text>
+              <text x={360} y={290} textAnchor="end" className="map__zone">At the venue</text>
+              {mapNodesTall.map((n) => (
+                <NodeLabel key={n.title} n={n} step={n.step ?? 0} at={tallText} />
+              ))}
+              {edgeLabelsTall.map((l) => (
+                <text
+                  key={l.text}
+                  x={l.x}
+                  y={l.y}
+                  textAnchor={l.anchor as "middle" | undefined}
+                  className="sk__note sk__note--clay map__label"
+                  style={{ "--i": l.step } as Vars}
+                >
+                  {l.text}
+                </text>
+              ))}
+            </SketchArt>
+          </div>
 
           <ol className="map__legend">
             <li>
-              <strong><Link href="/products/ambrilindo-web" className="text-link">ambrilindo.com</Link></strong> takes registrations and sends the athletes to the venue.
+              <strong>
+                <Link href="/products/ambrilindo-web" className="text-link">
+                  ambrilindo.com
+                </Link>
+              </strong>{" "}
+              handles registration and shows brackets and results as they happen.
             </li>
             <li>
-              <strong><Link href="/products/ambrilindo" className="text-link">Arena Desktop</Link></strong> holds the database and serves the scoreboard TV, operator console, jury tablets and the coach and review tablets over Wi-Fi.
+              <strong>
+                <Link href="/products/ambrilindo" className="text-link">
+                  Arena Desktop
+                </Link>
+              </strong>{" "}
+              runs the tournament itself: draws, schedules, scoring and medals, with a screen for everyone who needs
+              one.
             </li>
             <li>
-              <strong><Link href="/products/ambrilindo-vr" className="text-link">Ambrilindo VR</Link></strong> replays the challenged moment for the video review.
+              <strong>
+                <Link href="/products/ambrilindo-vr" className="text-link">
+                  Ambrilindo VR
+                </Link>
+              </strong>{" "}
+              gives the referees video review.
             </li>
-            <li>Results go back to ambrilindo.com, where spectators follow the brackets.</li>
+            <li>Results flow back to the web for everyone following along.</li>
           </ol>
         </figure>
       </div>

@@ -1,22 +1,107 @@
 :root {
   color-scheme: light;
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(98% 0.005 250); --color-paper-2: oklch(95% 0.006 250); --color-paper-3: oklch(91.5% 0.007 250);
-  --color-ink: oklch(16% 0.080 260); --color-ink-2: oklch(22% 0.060 258); --color-muted: oklch(34% 0.045 255);
-  --color-rule: oklch(78% 0.008 250); --color-rule-2: oklch(36% 0.060 255);
-  --color-accent: oklch(88% 0.200 120); --color-accent-ink: oklch(16% 0.080 260); --color-accent-deep: oklch(58% 0.145 125);
-  --color-focus: oklch(58% 0.145 125); --color-slot: oklch(76% 0.07 258);
-  --font-display: var(--nf-display), "Saira Condensed", sans-serif; --font-body: var(--nf-body), "Albert Sans", ui-sans-serif, sans-serif;
-  --font-outlier: var(--nf-mono), "JetBrains Mono", ui-monospace, monospace;
-  --radius-card: 4px; --radius-pill: 4px; --rule-hair: 1px; --rule-bar: 2px;
-  --shadow-card: none;
-  --tracking-display: -0.015em; --display-weight: 800;
+
+  /* 1vh, but never more than 9px: scroll-drawn ranges are written in it, so on a very tall screen
+     a drawing in a pinned page still finishes before the page stops (see leaves.css) */
+  --u: min(1vh, 9px);
+
+  /* Paper and ink. --paper is the single paper colour; everything else is derived from it. */
+  --paper: #f4efe6;
+  --paper-deep: color-mix(in oklab, var(--paper) 88%, #b8a585);
+  --paper-card: color-mix(in oklab, var(--paper) 45%, #ffffff);
+  --ink: #2a2420;
+  --ink-soft: #4b433c;
+  --muted: #6b6158; /* 5.3:1 on paper, 4.8:1 on paper-deep */
+  --rule: #dcd2c2;
+  --clay: #c6613f; /* pen marks and large display only (3.5:1) */
+  --clay-deep: #9d4628; /* clay as text (5.5:1) */
+  --clay-wash: #efd6c6;
+  --sage: #5e6b4e;
+  --sage-wash: #dfe3d2;
+  --tape: rgb(228 212 168 / 0.78);
+  --tape-blush: rgb(233 197 179 / 0.8);
+  --tape-sage: rgb(201 211 182 / 0.82);
+  --night: #221d1a;
+  --night-ink: #f1ebe1;
+  --night-muted: #b8ac9e; /* 6.9:1 on --night */
+  --night-clay: #e07a55;
+
+  --shadow-paper: 0 1px 1px rgb(42 36 32 / 0.05), 0 2px 4px rgb(42 36 32 / 0.05), 0 18px 36px -18px rgb(42 36 32 / 0.35);
+  --shadow-lift: 0 2px 4px rgb(42 36 32 / 0.06), 0 28px 48px -20px rgb(42 36 32 / 0.4);
+
+  /* Type */
+  --font-serif: var(--nf-serif), "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: var(--nf-sans), "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--nf-hand), "Caveat", "Segoe Print", cursive;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.375rem, 0.6vw + 1.15rem, 1.75rem);
+  --text-title: clamp(1.5rem, 1vw + 1.2rem, 2.125rem);
+  --text-section: clamp(2.375rem, 3.4vw + 1rem, 4.5rem);
+  --text-display: clamp(3rem, 6.2vw + 0.75rem, 7rem);
+  --text-lead: clamp(1.1875rem, 0.45vw + 1.05rem, 1.4375rem);
+  --text-hand: clamp(1.375rem, 0.8vw + 1.1rem, 1.875rem);
+
+  /* Space */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --container: 1360px;
+  --gutter: clamp(16px, 4.5vw, 64px);
+  --gap-columns: clamp(16px, 2.4vw, 40px);
+  --section-gap: clamp(88px, 11vw, 176px);
+  --section-gap-s: clamp(64px, 7vw, 112px);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-ink: cubic-bezier(0.55, 0.05, 0.2, 1);
+  --dur-micro: 140ms;
+  --dur-short: 240ms;
+  --dur-long: 520ms;
+
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  --z-raised: 10;
+  --z-sticky-nav: 300;
+
+  /* the sticky header: the nav, plus the bookmark tabs on the home page */
+  --nav-h: 64px;
+  --tabs-h: 42px;
+  --head: calc(var(--nav-h) + var(--tabs-h));
+
+  /* Legacy names, still used by pages not yet restyled */
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-deep);
+  --color-paper-3: color-mix(in oklab, var(--paper) 78%, #b8a585);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-rule-2: var(--ink);
+  --color-accent: var(--clay-deep);
+  --color-accent-ink: var(--paper-card);
+  --color-accent-deep: var(--clay-deep);
+  --color-focus: var(--clay-deep);
+  --font-display: var(--font-serif);
+  --font-body: var(--font-sans);
+  --font-outlier: var(--font-sans);
+  --display-weight: 450;
+  --tracking-display: -0.02em;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --radius-card: var(--radius-sm);
 }

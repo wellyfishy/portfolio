@@ -1,0 +1,665 @@
+/* ---------- The profile page: /profile ---------- */
+
+/* ---------- about: the photo as a newspaper clipping, the CV to take away ---------- */
+
+.me {
+  position: relative;
+  padding-block: var(--space-xl) var(--section-gap-s);
+}
+
+.me__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: var(--space-2xl) clamp(40px, 6vw, 104px);
+  align-items: center;
+}
+
+/* the clipping hangs from a strip of tape; the shadow sits on the wrapper because clip-path would cut it off */
+.me__photo {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 420px);
+  rotate: -2.5deg;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 1px 1px rgb(42 36 32 / 0.3)) drop-shadow(0 22px 22px rgb(42 36 32 / 0.22));
+}
+
+.me__photo .tape--t {
+  z-index: 3;
+  top: -14px;
+}
+
+/* cut from a newspaper page: greyish newsprint, scissor-cut edges (--cut, from lib/tear), the photo's
+   printed keyline, a caption, and the first lines of the next column of text */
+.clipping {
+  margin: 0;
+  padding: 18px 18px 16px;
+  background: #ebe5d6 url("/textures/grain.png");
+  background-size: 160px 160px;
+  clip-path: var(--cut);
+}
+
+.clipping__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: 1px solid rgb(42 36 32 / 0.7);
+}
+
+.clipping__caption {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(42 36 32 / 0.35);
+  color: #3b342e;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.clipping__caption strong {
+  font-family: var(--font-sans);
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.clipping__caption::after {
+  content: "";
+  display: block;
+  height: 34px;
+  margin-top: 10px;
+  background: repeating-linear-gradient(to bottom, rgb(42 36 32 / 0.16) 0 5px, transparent 5px 11px);
+  mask-image: linear-gradient(to right, #000 82%, transparent 82%), linear-gradient(#000, #000);
+  mask-size: 100% 100%, 100% 11px;
+  mask-position: 0 0, 0 0;
+  mask-repeat: no-repeat;
+  mask-composite: add;
+}
+
+.me h1 {
+  max-width: 11ch;
+}
+
+.me h1 em {
+  position: relative;
+  white-space: nowrap;
+}
+
+.me__underline {
+  --base: 0.95s;
+  position: absolute;
+  left: -2%;
+  bottom: -0.12em;
+  width: 104%;
+  height: 0.3em;
+  pointer-events: none;
+}
+
+.me .lead {
+  max-width: 34ch;
+  margin-top: var(--space-lg);
+}
+
+.me__bio {
+  max-width: 58ch;
+  margin-top: var(--space-md);
+  color: var(--ink-soft);
+}
+
+/* the CV: two accented download buttons under a handwritten note */
+.cv {
+  margin-top: var(--space-xl);
+}
+
+.cv__note {
+  font-size: clamp(1.5rem, 0.8vw + 1.2rem, 1.875rem);
+  rotate: -2deg;
+  transform-origin: left center;
+}
+
+.cv__list,
+.me__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv__btn {
+  min-height: 60px;
+  padding-inline: 20px 24px;
+  gap: 12px;
+}
+
+.cv__icon {
+  flex: none;
+}
+
+.cv__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.cv__size {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.me__links {
+  margin-top: var(--space-lg);
+}
+
+.me__links .btn {
+  min-height: 46px;
+  padding-inline: 20px;
+  font-size: var(--text-sm);
+}
+
+@keyframes clipping-in {
+  0% { opacity: 0; translate: -18px -60px; rotate: -14deg; }
+  60% { opacity: 1; translate: 0 6px; rotate: 1.5deg; }
+  80% { translate: 0 -2px; rotate: -3.5deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .me__photo {
+    animation: clipping-in 1s var(--ease-out) 0.15s both;
+  }
+
+  /* once it has landed, the clipping sways a little on its tape */
+  .clipping {
+    transform-origin: 50% 0;
+    animation: breeze-soft 4.6s ease-in-out 1.2s infinite;
+  }
+
+  .me__text > * {
+    animation: rise 0.9s var(--ease-out) both;
+  }
+
+  .me__text > :nth-child(2) { animation-delay: 0.1s; }
+  .me__text > :nth-child(3) { animation-delay: 0.18s; }
+  .me__text > :nth-child(4) { animation-delay: 0.28s; }
+  .me__text > :nth-child(5) { animation-delay: 0.36s; }
+}
+
+/* ---------- the CV pages: experience, education and honors, skills ---------- */
+
+.cv-page {
+  padding-block: var(--space-2xl) var(--section-gap-s);
+}
+
+.cv-page__head {
+  margin-bottom: var(--space-xl);
+}
+
+.cv-page__head .lead {
+  margin-top: var(--space-sm);
+}
+
+/* experience: years on the left, a card per job, joined by a pencil line down the page */
+.jobs {
+  --when: clamp(9rem, 13vw, 11.5rem);
+  position: relative;
+  display: grid;
+  gap: clamp(32px, 4vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: calc(var(--when) + 14px);
+  border-left: 2px dashed color-mix(in oklab, var(--ink) 30%, transparent);
+}
+
+.job {
+  display: grid;
+  grid-template-columns: var(--when) minmax(0, 1fr);
+  gap: 0 clamp(36px, 4vw, 56px);
+  align-items: start;
+}
+
+.job__when {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 0 6px;
+  padding-top: 18px;
+  font-size: clamp(1.375rem, 0.8vw + 1.05rem, 1.75rem);
+  white-space: nowrap;
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: right;
+}
+
+/* a dot on the line, level with the years */
+.job__when::after {
+  content: "";
+  position: absolute;
+  top: 26px;
+  right: calc(clamp(36px, 4vw, 56px) / -2 - 7px);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--clay-deep);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.job__dash {
+  color: var(--muted);
+}
+
+.job__now {
+  font-family: var(--font-hand);
+  font-size: 1.2em;
+  font-weight: 600;
+  color: var(--clay-deep);
+}
+
+.job__card {
+  --tilt: -0.6deg;
+  position: relative;
+  padding: 26px clamp(20px, 3vw, 36px) 26px;
+  background: var(--paper-card);
+  box-shadow: var(--shadow-paper);
+  rotate: var(--tilt);
+}
+
+.job:nth-child(even) .job__card { --tilt: 0.5deg; }
+
+/* a strip of tape on each card, in turn yellow, pink and green */
+.job__card::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 28px;
+  width: 92px;
+  height: 24px;
+  background: var(--tape);
+  clip-path: polygon(3% 8%, 97% 0, 100% 30%, 96% 52%, 100% 76%, 95% 100%, 4% 94%, 0 70%, 4% 48%, 0 24%);
+  rotate: -4deg;
+}
+
+.job:nth-child(3n + 2) .job__card::before { background: var(--tape-blush); rotate: 3deg; }
+.job:nth-child(3n) .job__card::before { background: var(--tape-sage); rotate: -2deg; }
+
+.job__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-bottom: var(--space-sm);
+  border-bottom: 1.5px solid color-mix(in oklab, var(--clay) 45%, transparent);
+}
+
+.job__org {
+  font-size: clamp(1.5rem, 0.9vw + 1.15rem, 2rem);
+}
+
+.job__org a {
+  color: inherit;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.16em;
+  text-decoration-color: color-mix(in oklab, var(--clay) 70%, transparent);
+}
+
+.job__org a:hover {
+  color: var(--clay-deep);
+}
+
+.job__note {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.job__role {
+  flex-basis: 100%;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.job__points {
+  display: grid;
+  gap: 10px;
+  max-width: 68ch;
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job__points li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--ink-soft);
+}
+
+/* a short pen dash for each point */
+.job__points li::before {
+  content: "";
+  position: absolute;
+  top: 0.72em;
+  left: 2px;
+  width: 11px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--clay);
+  rotate: -8deg;
+}
+
+.job__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job__tools li {
+  padding: 3px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 4px 3px 5px 3px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .job__card {
+      animation: feat-pin linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+/* education: the school on one card, the honors beside it */
+.edu {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--space-2xl) clamp(40px, 5vw, 88px);
+  align-items: start;
+}
+
+.edu__school {
+  position: relative;
+  padding: 30px clamp(22px, 3vw, 40px) 32px;
+  border-top: 3px solid color-mix(in oklab, var(--clay) 75%, transparent);
+  background: var(--paper-card);
+  box-shadow: var(--shadow-paper);
+  rotate: -0.5deg;
+}
+
+.edu__school::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  right: 14%;
+  width: 96px;
+  height: 24px;
+  background: var(--tape-sage);
+  clip-path: polygon(3% 8%, 97% 0, 100% 30%, 96% 52%, 100% 76%, 95% 100%, 4% 94%, 0 70%, 4% 48%, 0 24%);
+  rotate: 4deg;
+}
+
+.edu__name {
+  margin-top: var(--space-xs);
+  font-size: clamp(1.75rem, 1.4vw + 1.2rem, 2.5rem);
+}
+
+.edu__degree {
+  margin-top: 6px;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.edu__gpa {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: var(--space-lg);
+}
+
+.edu__score {
+  position: relative;
+  padding: 2px 12px;
+  font-family: var(--font-serif);
+  font-size: clamp(2.5rem, 2vw + 1.8rem, 3.5rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.edu__ring {
+  --base: 0.2s;
+  position: absolute;
+  inset: -16% -10%;
+  width: 120%;
+  height: 132%;
+  pointer-events: none;
+}
+
+.edu__out {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.edu__project {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--rule);
+}
+
+.edu__project > * + * {
+  margin-top: 8px;
+}
+
+.edu__label {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.edu__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
+
+.edu__title cite {
+  font-style: italic;
+}
+
+.edu__project p:last-child {
+  color: var(--ink-soft);
+}
+
+.honors__title {
+  font-family: var(--font-hand);
+  font-size: clamp(2.25rem, 1.6vw + 1.6rem, 3rem);
+  font-weight: 600;
+  color: var(--clay-deep);
+  rotate: -3deg;
+  transform-origin: left center;
+}
+
+.honors__list {
+  display: grid;
+  gap: var(--space-xl);
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.honor {
+  position: relative;
+  padding: 22px 24px 22px 92px;
+  background: var(--paper-card);
+  box-shadow: var(--shadow-paper);
+  rotate: 0.8deg;
+}
+
+.honor:nth-child(even) {
+  rotate: -0.7deg;
+}
+
+.honor__doodle {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 58px;
+  height: auto;
+}
+
+.honor__year {
+  color: var(--clay-deep);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.honor__name {
+  margin-top: 2px;
+  font-size: clamp(1.25rem, 0.6vw + 1.05rem, 1.5rem);
+}
+
+.honor p:last-child {
+  margin-top: 6px;
+  color: var(--ink-soft);
+}
+
+/* skills: a row per kind, written on strips of masking tape (.tech__list, in work.css) */
+.skills {
+  display: grid;
+  margin: 0;
+}
+
+.skills__row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: var(--space-md) var(--gap-columns);
+  align-items: start;
+  padding-block: var(--space-lg);
+  border-top: 1px solid var(--rule);
+}
+
+.skills__row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.skills dt {
+  padding-top: 5px;
+  font-weight: 600;
+}
+
+.skills dd {
+  margin: 0;
+}
+
+.skills .tech__list {
+  gap: 12px 10px;
+}
+
+.skills .tech__list li {
+  padding: 6px 14px 5px;
+  font-size: var(--text-sm);
+}
+
+/* the honors sit low on a page that pins at the top, so their doodles draw as each card comes in
+   (the card's own entry) instead of over a stretch of the screen, and are done once it is in view */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .honor {
+      view-timeline: --honor block;
+    }
+
+    .honor .sk--scroll .sk__line {
+      animation-timeline: --honor;
+      animation-range:
+        entry calc(var(--i, 0) / var(--n, 1) * 70%)
+        entry calc(30% + var(--i, 0) / var(--n, 1) * 70%);
+    }
+  }
+}
+
+/* the loops stop with the pause switch, and on a page covered by the next one */
+.motion-paused .clipping,
+.leaves-on .leaf.is-under .clipping {
+  animation-play-state: paused;
+}
+
+/* ---------- the profile on smaller screens ---------- */
+
+@media (max-width: 60rem) {
+  .me__grid,
+  .edu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .me__photo {
+    width: min(78%, 360px);
+  }
+
+  .skills__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-sm);
+  }
+
+  .skills dt {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  /* the years go above each card, and the line down the page goes */
+  .jobs::before,
+  .job__when::after {
+    display: none;
+  }
+
+  .job {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .job__when {
+    justify-content: flex-start;
+    padding: 0 0 10px 4px;
+    text-align: left;
+  }
+
+  .cv__list li,
+  .cv__btn {
+    width: 100%;
+  }
+
+  .cv__btn {
+    justify-content: flex-start;
+  }
+
+  .honor {
+    padding: 78px 20px 20px;
+  }
+
+  .honor__doodle {
+    width: 50px;
+  }
+}

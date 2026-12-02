@@ -1,28 +1,27 @@
 import type { Metadata } from "next";
-import { Saira_Condensed, Albert_Sans, JetBrains_Mono } from "next/font/google";
+import { Newsreader, Instrument_Sans, Caveat } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
-const display = Saira_Condensed({
+const serif = Newsreader({
   subsets: ["latin"],
-  weight: ["800"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
   display: "swap",
-  variable: "--nf-display",
+  variable: "--nf-serif",
 });
 
-const body = Albert_Sans({
+const sans = Instrument_Sans({
   subsets: ["latin"],
-  weight: ["400", "500"],
   display: "swap",
-  variable: "--nf-body",
+  variable: "--nf-sans",
 });
 
-const mono = JetBrains_Mono({
+const hand = Caveat({
   subsets: ["latin"],
-  weight: ["500"],
   display: "swap",
-  variable: "--nf-mono",
+  variable: "--nf-hand",
 });
 
 export const metadata: Metadata = {
@@ -57,10 +56,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable} ${hand.variable}`}>
       <body>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <Navbar />
-        <main className="site-main">{children}</main>
+        <main id="main" className="site-main">
+          {children}
+        </main>
         <Footer />
       </body>
     </html>
