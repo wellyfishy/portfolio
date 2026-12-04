@@ -42,3 +42,6 @@ next-env.d.ts
 
 # hallmark design-check records and screenshots
 .hallmark/
+
+# private CV / job-application files (kept locally, not published)
+/cv/
